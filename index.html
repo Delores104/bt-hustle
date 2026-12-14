@@ -20,11 +20,23 @@
       },
     };
   </script>
+  <script>
+    // Apply saved theme immediately before first paint to prevent flash
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('hltl_theme_v1');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -66,7 +78,7 @@
           </div>
         </div>
 
-        <!-- Global Controls: Tax Year, Cloud Sync Status, Theme Toggle -->
+        <!-- Global Controls: Tax Year, Quarter, Cloud Sync Status, Settings, Theme Toggle -->
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
           <!-- Global Tax Year Selector -->
           <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-2.5 py-1.5 border border-slate-200 dark:border-slate-700">
@@ -92,13 +104,13 @@
           </div>
 
           <!-- Cloud Sync Status Pill Button -->
-          <button id="open-sync-modal-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition shadow-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80">
-            <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-            <span id="sync-status-label">Local Offline Mode</span>
+          <button id="open-sync-modal-btn" type="button" onclick="window.openSyncModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition shadow-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 cursor-pointer">
+            <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="sync-status-label">Connecting Sync...</span>
           </button>
 
           <!-- Tax & Vehicle Settings Button -->
-          <button id="open-settings-modal-btn" type="button" title="Tax Rates & Vehicles" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          <button id="open-settings-modal-btn" type="button" onclick="window.openSettingsModal()" title="Tax Rates & Vehicles" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -106,7 +118,7 @@
           </button>
 
           <!-- Dark/Light Theme Toggle -->
-          <button id="theme-toggle-btn" type="button" title="Toggle Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          <button id="theme-toggle-btn" type="button" onclick="window.toggleDarkMode()" title="Toggle Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
             <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
@@ -118,24 +130,24 @@
       </div>
 
       <!-- Main Navigation Entity Switcher Tabs -->
-      <nav class="flex gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar" aria-label="Primary Tabs">
-        <button data-tab="delivery" class="nav-tab active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+      <nav class="flex gap-1.5 overflow-x-auto pb-2.5 pt-1" aria-label="Primary Tabs">
+        <button data-tab="delivery" onclick="window.switchTab('delivery')" class="nav-tab active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-          <span>Food Delivery Ledger</span>
+          <span>Food Delivery &amp; Mileage</span>
           <span class="text-xs opacity-75 hidden sm:inline">(Brandoe)</span>
         </button>
-        <button data-tab="llc" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+        <button data-tab="llc" onclick="window.switchTab('llc')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
           <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
           <span>BB&amp;T LLC Ledger</span>
           <span class="text-xs opacity-75 hidden sm:inline">(Terrilyn)</span>
         </button>
-        <button data-tab="gas" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+        <button data-tab="gas" onclick="window.switchTab('gas')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
           <span>Gas Finder</span>
         </button>
-        <button data-tab="summary" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+        <button data-tab="summary" onclick="window.switchTab('summary')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
@@ -147,9 +159,7 @@
 
   <!-- Main Content Container -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- ===================================================================== -->
-    <!-- VIEW 1 & 2: LEDGER VIEW (FOOD DELIVERY & MILEAGE OR BB&T LLC)         -->
-    <!-- ===================================================================== -->
+    <!-- VIEW 1 & 2: LEDGER VIEW (FOOD DELIVERY & MILEAGE OR BB&T LLC) -->
     <section id="view-ledger" class="space-y-6">
       <!-- Entity Header Banner -->
       <div id="ledger-banner" class="rounded-2xl p-5 sm:p-6 text-white shadow-md bg-gradient-to-r from-emerald-600 to-teal-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -546,11 +556,8 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- VIEW 3: TURBOTAX & QUARTERLY TAX SUMMARY                              -->
-    <!-- ===================================================================== -->
+    <!-- VIEW 3: TURBOTAX & QUARTERLY TAX SUMMARY -->
     <section id="view-summary" class="hidden space-y-6">
-      <!-- Summary Header & Export Controls -->
       <div class="rounded-2xl p-5 sm:p-6 text-white shadow-md bg-gradient-to-r from-slate-800 to-slate-900 dark:from-slate-800 dark:to-slate-950 border border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">Tax Filing &amp; Estimated Taxes</span>
@@ -594,7 +601,6 @@
 
       <!-- Side-by-Side Schedule C Line-Item Breakdowns -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Schedule C #1: Food Delivery Hustle -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <div class="p-4 bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-200 dark:border-emerald-900 flex items-center justify-between">
             <div>
@@ -608,7 +614,6 @@
           <div id="schedule-c-delivery-body" class="p-4 divide-y divide-slate-100 dark:divide-slate-800 text-sm"></div>
         </div>
 
-        <!-- Schedule C #2: BB&T LLC -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <div class="p-4 bg-indigo-50 dark:bg-indigo-950/40 border-b border-indigo-200 dark:border-indigo-900 flex items-center justify-between">
             <div>
@@ -642,7 +647,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h4 class="text-sm font-bold text-slate-900 dark:text-white">Full JSON Data Backup &amp; Restore</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Download a complete snapshot of both ledgers, mileage logs, and settings, or restore from a backup file.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Download a complete snapshot of both ledgers, mileage logs, gas stations, and settings, or restore from a backup file.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="export-json-backup-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold transition">
@@ -656,11 +661,8 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- VIEW 4: GAS FINDER (STATION APP & REWARDS PRICE COMPARISON)           -->
-    <!-- ===================================================================== -->
+    <!-- VIEW 4: GAS FINDER (STATION APP & REWARDS PRICE COMPARISON) -->
     <section id="view-gas" class="hidden space-y-6">
-      <!-- Winner / Best Net Gas Price Hero Banner -->
       <div class="rounded-2xl p-5 sm:p-6 text-white shadow-md bg-gradient-to-r from-rose-600 via-orange-600 to-amber-600 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
@@ -694,7 +696,7 @@
         </div>
       </div>
 
-      <!-- Controls Bar: Grade Filter, Area/ZIP Search, + Add Station, Info Note -->
+      <!-- Controls Bar -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
@@ -731,7 +733,7 @@
         </p>
       </div>
 
-      <!-- Optional Add / Edit Custom Station Form (Collapsed by Default) -->
+      <!-- Optional Add Custom Station Form -->
       <div id="gas-add-station-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-900 shadow-sm p-5">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Add Custom Gas Station</h3>
@@ -778,17 +780,15 @@
     </section>
   </main>
 
-  <!-- ======================================================================= -->
-  <!-- MODAL 1: CLOUD SYNC & FIREBASE CONFIGURATION                            -->
-  <!-- ======================================================================= -->
+  <!-- MODAL 1: CLOUD SYNC & FIREBASE CONFIGURATION -->
   <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Multi-Device Cloud Sync Setup</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Connect your Firebase project (e.g., <code class="font-mono text-emerald-600 dark:text-emerald-400">homestock-932a0</code>) using isolated collections</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Connected to your <code class="font-mono text-emerald-600 dark:text-emerald-400">homestock-932a0</code> Firebase project using isolated collections</p>
         </div>
-        <button id="close-sync-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+        <button id="close-sync-modal-btn" type="button" onclick="window.closeSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -797,7 +797,7 @@
 
       <!-- Connection Status Banner -->
       <div id="modal-sync-banner" class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
-        <strong>Currently in Local Browser Mode:</strong> Your data saves automatically on this device. Paste your Firebase Web App Config below to sync live across your phone and desktop.
+        <strong>Initializing Cloud Sync:</strong> Connecting to <code class="font-mono">homestock-932a0</code>...
       </div>
 
       <!-- Isolated Collections Info -->
@@ -814,16 +814,9 @@
       <!-- Paste Config Textarea -->
       <div>
         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-          Paste Firebase Config Object or JSON (from Firebase Console &rarr; Project Settings):
+          Firebase Web App Configuration (<code class="font-mono">homestock-932a0</code> pre-loaded):
         </label>
-        <textarea id="firebase-config-input" rows="6" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "homestock-932a0.firebaseapp.com",
-  "projectId": "homestock-932a0",
-  "storageBucket": "homestock-932a0.firebasestorage.app",
-  "messagingSenderId": "...",
-  "appId": "..."
-}' class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 font-mono text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        <textarea id="firebase-config-input" rows="6" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 font-mono text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
         <p class="text-[11px] text-slate-400 mt-1">Supports both strict JSON and copied JS <code class="font-mono">const firebaseConfig = { ... }</code> snippets.</p>
       </div>
 
@@ -833,10 +826,13 @@
           Save &amp; Connect Cloud Sync
         </button>
         <button id="push-local-to-cloud-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow transition">
-          Sync Local Data to Cloud
+          Push Local Data to Cloud
+        </button>
+        <button id="reset-default-firebase-btn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold transition">
+          Reset to Default homestock-932a0
         </button>
         <button id="disconnect-firebase-btn" type="button" class="px-3.5 py-2.5 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold transition">
-          Disconnect
+          Offline Mode
         </button>
       </div>
 
@@ -846,28 +842,23 @@
         <pre class="mt-2 p-2.5 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] overflow-x-auto">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{collection}/{docId} {
-      allow read, write: if collection in [
-        'delivery_transactions',
-        'delivery_mileage',
-        'bbt_llc_transactions',
-        'gas_stations'
-      ];
-    }
+    match /delivery_transactions/{docId} { allow read, write: if true; }
+    match /delivery_mileage/{docId} { allow read, write: if true; }
+    match /bbt_llc_transactions/{docId} { allow read, write: if true; }
+    match /gas_stations/{docId} { allow read, write: if true; }
+    match /{document=**} { allow read, write: if true; }
   }
 }</pre>
       </details>
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- MODAL 2: TAX RATES & VEHICLES SETTINGS                                  -->
-  <!-- ======================================================================= -->
+  <!-- MODAL 2: TAX RATES & VEHICLES SETTINGS -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Tax Rates &amp; Vehicles</h3>
-        <button id="close-settings-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
+        <button id="close-settings-modal-btn" type="button" onclick="window.closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -912,9 +903,7 @@ service cloud.firestore {
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- CUSTOM CONFIRMATION MODAL (NEVER USE window.confirm)                    -->
-  <!-- ======================================================================= -->
+  <!-- CUSTOM CONFIRMATION MODAL -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full shadow-2xl p-5 space-y-4">
       <h4 id="confirm-modal-title" class="text-base font-extrabold text-slate-900 dark:text-white">Confirm Action</h4>
@@ -930,9 +919,7 @@ service cloud.firestore {
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- MAIN APPLICATION LOGIC + FIREBASE MODULAR SDK (DYNAMICALLY LOADED)      -->
-  <!-- ======================================================================= -->
+  <!-- MAIN APPLICATION LOGIC + FIREBASE MODULAR SDK -->
   <script type="module">
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -946,6 +933,18 @@ service cloud.firestore {
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
+    // 0. BAKED-IN FIREBASE CONFIGURATION (homestock-932a0)
+    // =========================================================================
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCJnlo0_Pq3Va2y0W20uI1y-B8kHPMZcsc",
+      authDomain: "homestock-932a0.firebaseapp.com",
+      projectId: "homestock-932a0",
+      storageBucket: "homestock-932a0.firebasestorage.app",
+      messagingSenderId: "517897082844",
+      appId: "1:517897082844:web:774fc0e573da10e4f32119"
+    };
+
+    // =========================================================================
     // 1. TURBOTAX / IRS SCHEDULE C TAXONOMY & PRESETS
     // =========================================================================
     const SCHEDULE_C_CATEGORIES = {
@@ -955,9 +954,9 @@ service cloud.firestore {
         { code: "Line 6", name: "Other Income (Bonuses, Incentives, Referrals)", group: "Income" },
       ],
       expense: [
-        { code: "COGS-1", name: "COGS: Inventory & Product Sourcing", group: "Cost of Goods Sold", llcOnly: false },
-        { code: "COGS-2", name: "COGS: Packaging & Shipping Materials", group: "Cost of Goods Sold", llcOnly: false },
-        { code: "COGS-3", name: "COGS: Direct Supplies & Raw Materials", group: "Cost of Goods Sold", llcOnly: false },
+        { code: "COGS-1", name: "COGS: Inventory & Product Sourcing", group: "Cost of Goods Sold" },
+        { code: "COGS-2", name: "COGS: Packaging & Shipping Materials", group: "Cost of Goods Sold" },
+        { code: "COGS-3", name: "COGS: Direct Supplies & Raw Materials", group: "Cost of Goods Sold" },
         { code: "Line 8", name: "Advertising & Marketing", group: "Expenses" },
         { code: "Line 9", name: "Car & Truck Expenses (Actual Fuel/Repairs/Ins - Compare Only)", group: "Expenses", isActualVehicle: true },
         { code: "Line 10", name: "Commissions & Fees (Platform, Stripe, Etsy, Seller Fees)", group: "Expenses" },
@@ -1011,6 +1010,7 @@ service cloud.firestore {
       GAS_STATIONS: "hltl_gas_stations_v1",
       SETTINGS: "hltl_settings_v1",
       FIREBASE_CONFIG: "hltl_firebase_config_v1",
+      FIREBASE_DISABLED: "hltl_firebase_disabled_v1",
       THEME: "hltl_theme_v1"
     };
 
@@ -1082,13 +1082,13 @@ service cloud.firestore {
       rate2025: 0.70,
       taxSetAsidePct: 25,
       vehicles: [
-        { id: "mountaineer", name: "Mountaineer (1998 Mercury Mountaineer)" },
+        { id: "mountaineer", name: "Mountaineer (Mercury Mountaineer)" },
         { id: "highlander", name: "Highlander (Toyota Highlander)" }
       ]
     };
 
     let state = {
-      activeTab: "delivery", // 'delivery' | 'llc' | 'gas' | 'summary'
+      activeTab: "delivery",
       globalYear: "2026",
       globalQuarter: "ALL",
       deliveryTransactions: [],
@@ -1096,14 +1096,118 @@ service cloud.firestore {
       mileageLogs: [],
       gasStations: [],
       settings: { ...DEFAULT_SETTINGS },
-      mileageEntryMode: "direct", // 'direct' | 'odometer'
+      mileageEntryMode: "direct",
       cloudConnected: false,
       firestoreDb: null,
       unsubscribers: []
     };
-// ... existing code ... -->
+
     // =========================================================================
-    // 4. LOCAL STORAGE PERSISTENCE & JSON BACKUP
+    // 3. UTILITY HELPERS
+    // =========================================================================
+    function generateId(prefix = "rec") {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split("T")[0];
+    }
+
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getYearFromDate(dateStr) {
+      if (!dateStr || dateStr.length < 4) return "";
+      return dateStr.substring(0, 4);
+    }
+
+    function getQuarterFromDate(dateStr) {
+      if (!dateStr || dateStr.length < 7) return "Q1";
+      const month = parseInt(dateStr.substring(5, 7), 10);
+      if (month <= 3) return "Q1";
+      if (month <= 6) return "Q2";
+      if (month <= 9) return "Q3";
+      return "Q4";
+    }
+
+    function matchesGlobalPeriod(dateStr) {
+      if (state.globalYear !== "ALL" && getYearFromDate(dateStr) !== state.globalYear) {
+        return false;
+      }
+      if (state.globalQuarter !== "ALL" && getQuarterFromDate(dateStr) !== state.globalQuarter) {
+        return false;
+      }
+      return true;
+    }
+
+    function getMileageRateForYear(yearStr) {
+      if (yearStr === "2025") return Number(state.settings.rate2025) || 0.70;
+      return Number(state.settings.rate2026) || 0.725;
+    }
+
+    function getVehicleName(vehicleId) {
+      const found = state.settings.vehicles.find((v) => v.id === vehicleId);
+      return found ? found.name : vehicleId || "Vehicle";
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const colors = {
+        success: "bg-emerald-600 text-white border-emerald-500",
+        error: "bg-rose-600 text-white border-rose-500",
+        warning: "bg-amber-600 text-white border-amber-500",
+        info: "bg-slate-800 text-white border-slate-700"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function showConfirmModal(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirm-modal");
+        document.getElementById("confirm-modal-title").textContent = title;
+        document.getElementById("confirm-modal-message").textContent = message;
+        modal.classList.remove("hidden");
+
+        const okBtn = document.getElementById("confirm-modal-ok");
+        const cancelBtn = document.getElementById("confirm-modal-cancel");
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    // =========================================================================
+    // 4. LOCAL STORAGE PERSISTENCE
     // =========================================================================
     function loadFromLocalStorage() {
       try {
@@ -1146,7 +1250,128 @@ service cloud.firestore {
         console.error("Failed to save local data:", err);
       }
     }
-// ... existing code ... -->
+
+    // =========================================================================
+    // 5. FIREBASE FIRESTORE MULTI-DEVICE CLOUD SYNC (BAKED-IN CONFIG)
+    // =========================================================================
+    function parseFirebaseConfig(raw) {
+      if (!raw || typeof raw !== "string") return null;
+      const trimmed = raw.trim();
+      if (!trimmed) return null;
+
+      // Try direct JSON parse first
+      try {
+        const direct = JSON.parse(trimmed);
+        if (direct && direct.apiKey && direct.projectId) return direct;
+      } catch (e) {}
+
+      // Robust key-value extraction for pasted JS snippets or comments
+      const extractKey = (key) => {
+        const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`);
+        const match = trimmed.match(regex);
+        return match ? match[1].trim() : "";
+      };
+
+      const apiKey = extractKey("apiKey");
+      const authDomain = extractKey("authDomain");
+      const projectId = extractKey("projectId");
+      const storageBucket = extractKey("storageBucket");
+      const messagingSenderId = extractKey("messagingSenderId");
+      const appId = extractKey("appId");
+
+      if (apiKey && projectId) {
+        return {
+          apiKey,
+          authDomain: authDomain || `${projectId}.firebaseapp.com`,
+          projectId,
+          storageBucket: storageBucket || `${projectId}.firebasestorage.app`,
+          messagingSenderId,
+          appId
+        };
+      }
+      return null;
+    }
+
+    function updateSyncStatusUI(connected, labelText) {
+      state.cloudConnected = connected;
+      const dot = document.getElementById("sync-status-dot");
+      const label = document.getElementById("sync-status-label");
+      const banner = document.getElementById("modal-sync-banner");
+
+      if (connected) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        label.textContent = labelText || "Live Synced • homestock-932a0";
+        if (banner) {
+          banner.className = "p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200";
+          banner.innerHTML = `<strong>Live Cloud Sync Active (${escapeHtml(labelText)}):</strong> All Food Delivery, BB&amp;T LLC, Mileage, and Gas Finder updates sync automatically across your phone and desktop.`;
+        }
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+        label.textContent = labelText || "Local Offline Mode";
+        if (banner) {
+          banner.className = "p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200";
+          banner.innerHTML = `<strong>Local Browser Mode (${escapeHtml(labelText || "Offline")}):</strong> Your data saves safely on this device. Click <strong>Save &amp; Connect Cloud Sync</strong> below to reconnect to <code class="font-mono">homestock-932a0</code>.`;
+        }
+      }
+    }
+
+    async function connectToFirestore(configObj, silent = false) {
+      if (!configObj || !configObj.apiKey || !configObj.projectId) {
+        if (!silent) showToast("Invalid Firebase config. Please include apiKey and projectId.", "error");
+        updateSyncStatusUI(false, "Local Offline Mode");
+        return false;
+      }
+
+      try {
+        state.unsubscribers.forEach((unsub) => {
+          try { unsub(); } catch (e) {}
+        });
+        state.unsubscribers = [];
+
+        const existingApps = getApps();
+        for (const appInstance of existingApps) {
+          await deleteApp(appInstance);
+        }
+
+        const app = initializeApp(configObj);
+        const auth = getAuth(app);
+        try {
+          await signInAnonymously(auth);
+        } catch (authErr) {
+          console.warn("Anonymous auth skipped or disabled; continuing with Firestore rules:", authErr.message);
+        }
+
+        const db = getFirestore(app);
+        state.firestoreDb = db;
+
+        const unsubDeliveryTx = onSnapshot(
+          collection(db, "delivery_transactions"),
+          (snap) => {
+            const docs = [];
+            snap.forEach((d) => docs.push({ id: d.id, ...d.data() }));
+            state.deliveryTransactions = docs;
+            saveToLocalStorage();
+            renderCurrentView();
+          },
+          (err) => {
+            console.error("Firestore delivery_transactions error:", err);
+            updateSyncStatusUI(false, "Check Firestore Rules");
+            if (!silent) showToast("Firestore permission error — check Rules in Firebase Console.", "error");
+          }
+        );
+
+        const unsubLlcTx = onSnapshot(
+          collection(db, "bbt_llc_transactions"),
+          (snap) => {
+            const docs = [];
+            snap.forEach((d) => docs.push({ id: d.id, ...d.data() }));
+            state.llcTransactions = docs;
+            saveToLocalStorage();
+            renderCurrentView();
+          },
+          (err) => console.error("Firestore bbt_llc_transactions error:", err)
+        );
+
         const unsubDeliveryMiles = onSnapshot(
           collection(db, "delivery_mileage"),
           (snap) => {
@@ -1174,10 +1399,49 @@ service cloud.firestore {
         );
 
         state.unsubscribers = [unsubDeliveryTx, unsubLlcTx, unsubDeliveryMiles, unsubGasStations];
-        updateSyncStatusUI(true, configObj.projectId || "Connected");
-        if (!silent) showToast(`Connected to ${configObj.projectId || "Firebase Cloud"}!`, "success");
+        updateSyncStatusUI(true, `Live Synced • ${configObj.projectId}`);
+        if (!silent) showToast(`Connected to ${configObj.projectId}!`, "success");
+        return true;
       } catch (err) {
-// ... existing code ... -->
+        console.error("Firebase initialization failed:", err);
+        state.firestoreDb = null;
+        updateSyncStatusUI(false, "Local Offline Mode");
+        if (!silent) showToast("Could not connect to Firebase. Running in Local Mode.", "error");
+        return false;
+      }
+    }
+
+    async function syncRecordToCloud(collectionName, record) {
+      if (!state.cloudConnected || !state.firestoreDb) return;
+      try {
+        await setDoc(doc(state.firestoreDb, collectionName, record.id), record);
+      } catch (err) {
+        console.error(`Failed to sync record to ${collectionName}:`, err);
+        showToast("Saved locally (Cloud sync failed — check rules).", "warning");
+      }
+    }
+
+    async function deleteRecordFromCloud(collectionName, recordId) {
+      if (!state.cloudConnected || !state.firestoreDb) return;
+      try {
+        await deleteDoc(doc(state.firestoreDb, collectionName, recordId));
+      } catch (err) {
+        console.error(`Failed to delete record from ${collectionName}:`, err);
+      }
+    }
+
+    async function pushAllLocalDataToCloud() {
+      if (!state.cloudConnected || !state.firestoreDb) {
+        showToast("Connect to Firebase first before syncing.", "warning");
+        return;
+      }
+      try {
+        for (const tx of state.deliveryTransactions) {
+          await setDoc(doc(state.firestoreDb, "delivery_transactions", tx.id), tx);
+        }
+        for (const tx of state.llcTransactions) {
+          await setDoc(doc(state.firestoreDb, "bbt_llc_transactions", tx.id), tx);
+        }
         for (const m of state.mileageLogs) {
           await setDoc(doc(state.firestoreDb, "delivery_mileage", m.id), m);
         }
@@ -1186,7 +1450,960 @@ service cloud.firestore {
         }
         showToast("All local transactions, mileage & gas prices synced to Cloud!", "success");
       } catch (err) {
-// ... existing code ... -->
+        console.error("Batch sync error:", err);
+        showToast("Error syncing some records to Cloud.", "error");
+      }
+    }
+
+    // =========================================================================
+    // 6. GLOBAL MODAL & THEME CONTROLLERS (EXPOSED ON WINDOW FOR RELIABILITY)
+    // =========================================================================
+    function openSyncModal() {
+      const modal = document.getElementById("sync-modal");
+      const input = document.getElementById("firebase-config-input");
+      const savedRaw = localStorage.getItem(STORAGE_KEYS.FIREBASE_CONFIG);
+      if (input && !input.value.trim()) {
+        input.value = savedRaw || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      }
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById("sync-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function openSettingsModal() {
+      document.getElementById("setting-rate-2026").value = state.settings.rate2026;
+      document.getElementById("setting-rate-2025").value = state.settings.rate2025;
+      document.getElementById("setting-tax-pct").value = state.settings.taxSetAsidePct;
+      renderSettingsVehicleList();
+      document.getElementById("settings-modal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settings-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function toggleDarkMode() {
+      const htmlEl = document.documentElement;
+      const isCurrentlyDark = htmlEl.classList.contains("dark");
+      if (isCurrentlyDark) {
+        htmlEl.classList.remove("dark");
+        localStorage.setItem(STORAGE_KEYS.THEME, "light");
+        showToast("Switched to Light Mode", "info");
+      } else {
+        htmlEl.classList.add("dark");
+        localStorage.setItem(STORAGE_KEYS.THEME, "dark");
+        showToast("Switched to Dark Mode", "info");
+      }
+    }
+
+    window.openSyncModal = openSyncModal;
+    window.closeSyncModal = closeSyncModal;
+    window.openSettingsModal = openSettingsModal;
+    window.closeSettingsModal = closeSettingsModal;
+    window.toggleDarkMode = toggleDarkMode;
+
+    // =========================================================================
+    // 7. CATEGORY & VEHICLE DROPDOWN POPULATORS
+    // =========================================================================
+    function populateCategoryDropdowns() {
+      const typeVal = document.getElementById("tx-type").value;
+      const catSelect = document.getElementById("tx-category");
+      const filterSelect = document.getElementById("ledger-filter-category");
+      const vendorList = document.getElementById("tx-vendor-presets");
+
+      const items = SCHEDULE_C_CATEGORIES[typeVal] || [];
+      catSelect.innerHTML = items
+        .map((c) => `<option value="${escapeHtml(c.name)}" data-code="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.name)}</option>`)
+        .join("");
+
+      const allCats = [...SCHEDULE_C_CATEGORIES.income, ...SCHEDULE_C_CATEGORIES.expense];
+      const currentFilter = filterSelect.value;
+      filterSelect.innerHTML =
+        `<option value="ALL">All Schedule C Categories</option>` +
+        allCats.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.code)} — ${escapeHtml(c.name)}</option>`).join("");
+      if (currentFilter) filterSelect.value = currentFilter;
+
+      const presets = VENDOR_PRESETS[state.activeTab] || VENDOR_PRESETS.delivery;
+      vendorList.innerHTML = presets.map((p) => `<option value="${escapeHtml(p)}"></option>`).join("");
+
+      handleCategorySelectionChange();
+    }
+
+    function handleCategorySelectionChange() {
+      const typeVal = document.getElementById("tx-type").value;
+      const catName = document.getElementById("tx-category").value;
+      const pctInput = document.getElementById("tx-deductible-pct");
+      const warningBox = document.getElementById("vehicle-expense-warning");
+
+      if (typeVal === "income") {
+        pctInput.value = 100;
+        warningBox.classList.add("hidden");
+      } else {
+        const catMeta = SCHEDULE_C_CATEGORIES.expense.find((c) => c.name === catName);
+        if (catMeta && typeof catMeta.defaultPct === "number") {
+          pctInput.value = catMeta.defaultPct;
+        } else if (!document.getElementById("tx-edit-id").value) {
+          pctInput.value = 100;
+        }
+        if (catMeta && catMeta.isActualVehicle) {
+          warningBox.classList.remove("hidden");
+        } else {
+          warningBox.classList.add("hidden");
+        }
+      }
+      updateTransactionPreview();
+    }
+
+    function updateTransactionPreview() {
+      const amount = parseFloat(document.getElementById("tx-amount").value) || 0;
+      const pct = Math.min(100, Math.max(0, parseFloat(document.getElementById("tx-deductible-pct").value) ?? 100));
+      const effective = amount * (pct / 100);
+      document.getElementById("tx-calculated-preview").textContent = formatCurrency(effective);
+    }
+
+    function populateVehicleDropdowns() {
+      const vehicles = state.settings.vehicles;
+      const optionsHtml = vehicles
+        .map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`)
+        .join("");
+
+      const mileVehicleSelect = document.getElementById("mile-vehicle");
+      const shiftVehicleSelect = document.getElementById("tx-shift-vehicle");
+      const filterVehicleSelect = document.getElementById("mile-filter-vehicle");
+
+      if (mileVehicleSelect) mileVehicleSelect.innerHTML = optionsHtml;
+      if (shiftVehicleSelect) shiftVehicleSelect.innerHTML = optionsHtml;
+      if (filterVehicleSelect) {
+        const prev = filterVehicleSelect.value || "ALL";
+        filterVehicleSelect.innerHTML = `<option value="ALL">All Vehicles</option>` + optionsHtml;
+        filterVehicleSelect.value = prev;
+      }
+    }
+
+    // =========================================================================
+    // 8. LEDGER VIEW RENDERING & CRUD
+    // =========================================================================
+    function getActiveLedgerArray() {
+      return state.activeTab === "llc" ? state.llcTransactions : state.deliveryTransactions;
+    }
+
+    function getActiveCollectionName() {
+      return state.activeTab === "llc" ? "bbt_llc_transactions" : "delivery_transactions";
+    }
+
+    function calculateLedgerMetrics(txList, includeDeliveryMileage = false) {
+      let grossIncome = 0;
+      let cogsTotal = 0;
+      let operatingExpenses = 0;
+
+      txList.forEach((tx) => {
+        if (!matchesGlobalPeriod(tx.date)) return;
+        const amt = Number(tx.amount) || 0;
+        const pct = typeof tx.deductiblePct === "number" ? tx.deductiblePct : 100;
+        const deductibleAmt = amt * (pct / 100);
+
+        if (tx.type === "income") {
+          if (tx.categoryCode === "Line 2") {
+            grossIncome -= amt;
+          } else {
+            grossIncome += amt;
+          }
+        } else {
+          if ((tx.categoryCode || "").startsWith("COGS")) {
+            cogsTotal += deductibleAmt;
+          } else {
+            operatingExpenses += deductibleAmt;
+          }
+        }
+      });
+
+      let deliveryMiles = 0;
+      let mileageDeduction = 0;
+
+      if (includeDeliveryMileage) {
+        state.mileageLogs.forEach((m) => {
+          if (!matchesGlobalPeriod(m.date)) return;
+          if ((m.purpose || "delivery") !== "delivery") return;
+          const miles = Number(m.miles) || 0;
+          const rate = getMileageRateForYear(getYearFromDate(m.date));
+          deliveryMiles += miles;
+          mileageDeduction += miles * rate;
+        });
+      }
+
+      const netProfit = grossIncome - cogsTotal - operatingExpenses - mileageDeduction;
+      const taxPct = (Number(state.settings.taxSetAsidePct) || 25) / 100;
+      const estTax = netProfit > 0 ? netProfit * taxPct : 0;
+
+      return {
+        grossIncome,
+        cogsTotal,
+        operatingExpenses,
+        deliveryMiles,
+        mileageDeduction,
+        netProfit,
+        estTax
+      };
+    }
+
+    function renderLedgerView() {
+      const isLLC = state.activeTab === "llc";
+      const banner = document.getElementById("ledger-banner");
+      const badge = document.getElementById("ledger-badge");
+      const ownerTag = document.getElementById("ledger-owner-tag");
+      const title = document.getElementById("ledger-title");
+      const subtitle = document.getElementById("ledger-subtitle");
+      const cogsCard = document.getElementById("kpi-cogs-card");
+      const mileageCard = document.getElementById("kpi-mileage-card");
+      const quickMilesBtn = document.getElementById("quick-add-miles-btn");
+
+      const workspaceGrid = document.getElementById("entry-workspace-grid");
+      const txEntryCard = document.getElementById("tx-entry-card");
+      const mileageEntryCard = document.getElementById("mileage-entry-card");
+      const quickShiftMilesBox = document.getElementById("quick-shift-miles-box");
+      const deliveryVehicleStrip = document.getElementById("delivery-vehicle-strip");
+      const deliveryMileageTableCard = document.getElementById("delivery-mileage-table-card");
+      const txTableTitle = document.getElementById("tx-table-title");
+
+      if (isLLC) {
+        banner.className = "rounded-2xl p-5 sm:p-6 text-white shadow-md bg-gradient-to-r from-indigo-600 to-purple-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+        badge.textContent = "Schedule C Entity #2";
+        ownerTag.textContent = "Owner: Terrilyn";
+        title.textContent = "BB&T LLC Ledger";
+        subtitle.textContent = "Business Sales, Inventory / COGS, Supplies & Schedule C Operating Expenses";
+        cogsCard.classList.remove("hidden");
+        mileageCard.classList.add("hidden");
+        quickMilesBtn.classList.add("hidden");
+
+        workspaceGrid.className = "grid grid-cols-1 gap-5";
+        txEntryCard.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5";
+        mileageEntryCard.classList.add("hidden");
+        quickShiftMilesBox.classList.add("hidden");
+        deliveryVehicleStrip.classList.add("hidden");
+        deliveryMileageTableCard.classList.add("hidden");
+        txTableTitle.textContent = "BB&T LLC Transactions Ledger";
+      } else {
+        banner.className = "rounded-2xl p-5 sm:p-6 text-white shadow-md bg-gradient-to-r from-emerald-600 to-teal-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+        badge.textContent = "Schedule C Entity #1";
+        ownerTag.textContent = "Owner: Brandoe";
+        title.textContent = "Food Delivery & Mileage Ledger";
+        subtitle.textContent = "DoorDash, Walmart Spark, Instacart Payouts, Expenses & Vehicle Mileage in One Place";
+        cogsCard.classList.add("hidden");
+        mileageCard.classList.remove("hidden");
+        quickMilesBtn.classList.remove("hidden");
+
+        workspaceGrid.className = "grid grid-cols-1 xl:grid-cols-12 gap-5";
+        txEntryCard.className = "xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5";
+        mileageEntryCard.classList.remove("hidden");
+        if (!document.getElementById("tx-edit-id").value) {
+          quickShiftMilesBox.classList.remove("hidden");
+        }
+        deliveryVehicleStrip.classList.remove("hidden");
+        deliveryMileageTableCard.classList.remove("hidden");
+        txTableTitle.textContent = "Food Delivery Transactions Ledger";
+      }
+
+      const list = getActiveLedgerArray();
+      const metrics = calculateLedgerMetrics(list, !isLLC);
+
+      document.getElementById("kpi-gross-income").textContent = formatCurrency(metrics.grossIncome);
+      document.getElementById("kpi-cogs").textContent = formatCurrency(metrics.cogsTotal);
+      document.getElementById("kpi-expenses").textContent = formatCurrency(metrics.operatingExpenses);
+      document.getElementById("kpi-mileage-deduction").textContent = formatCurrency(metrics.mileageDeduction);
+      document.getElementById("kpi-mileage-miles").textContent = `${metrics.deliveryMiles.toFixed(1)} delivery mi`;
+      document.getElementById("kpi-net-profit").textContent = formatCurrency(metrics.netProfit);
+      document.getElementById("kpi-tax-setaside").textContent = formatCurrency(metrics.estTax);
+      document.getElementById("kpi-tax-rate-label").textContent = `At ${state.settings.taxSetAsidePct}% of Net Profit`;
+
+      // Filter transactions table
+      const search = document.getElementById("ledger-search").value.trim().toLowerCase();
+      const filterType = document.getElementById("ledger-filter-type").value;
+      const filterCat = document.getElementById("ledger-filter-category").value;
+
+      const filtered = list
+        .filter((tx) => matchesGlobalPeriod(tx.date))
+        .filter((tx) => filterType === "ALL" || tx.type === filterType)
+        .filter((tx) => filterCat === "ALL" || tx.category === filterCat)
+        .filter((tx) => {
+          if (!search) return true;
+          const hay = `${tx.description} ${tx.category} ${tx.account} ${tx.receipt} ${tx.notes}`.toLowerCase();
+          return hay.includes(search);
+        })
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      const tbody = document.getElementById("ledger-table-body");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 px-4 text-center text-slate-400 text-sm">
+              No transactions found for the selected filters. Use the form above to log your first entry!
+            </td>
+          </tr>`;
+      } else {
+        tbody.innerHTML = filtered
+          .map((tx) => {
+            const isIncome = tx.type === "income";
+            const amt = Number(tx.amount) || 0;
+            const pct = typeof tx.deductiblePct === "number" ? tx.deductiblePct : 100;
+            const deductibleAmt = amt * (pct / 100);
+            return `
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">${escapeHtml(tx.date)}</td>
+                <td class="py-3 px-4">
+                  <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(tx.description)}</div>
+                  ${tx.notes ? `<div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(tx.notes)}</div>` : ""}
+                </td>
+                <td class="py-3 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold ${isIncome ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"}">
+                    ${escapeHtml(tx.categoryCode || "")}
+                  </span>
+                  <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${escapeHtml(tx.category)}</div>
+                </td>
+                <td class="py-3 px-4 hidden md:table-cell text-xs text-slate-500 dark:text-slate-400">
+                  <div>${escapeHtml(tx.account || "")}</div>
+                  ${tx.receipt ? `<div class="font-mono text-[11px] text-slate-400">Ref: ${escapeHtml(tx.receipt)}</div>` : ""}
+                </td>
+                <td class="py-3 px-4 text-right whitespace-nowrap font-semibold ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-slate-700 dark:text-slate-300"}">
+                  ${isIncome ? "+" : "-"}${formatCurrency(amt)}
+                </td>
+                <td class="py-3 px-4 text-right whitespace-nowrap font-bold ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}">
+                  ${isIncome ? "+" : "-"}${formatCurrency(deductibleAmt)}
+                  ${!isIncome && pct < 100 ? `<span class="block text-[10px] font-normal text-slate-400">(${pct}% ded.)</span>` : ""}
+                </td>
+                <td class="py-3 px-4 text-center whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" data-action="edit-tx" data-id="${escapeHtml(tx.id)}" class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition" title="Edit">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    </button>
+                    <button type="button" data-action="delete-tx" data-id="${escapeHtml(tx.id)}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Delete">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>`;
+          })
+          .join("");
+      }
+
+      if (!isLLC) {
+        renderDeliveryMileageSection();
+      }
+    }
+
+    function resetTransactionForm() {
+      document.getElementById("tx-edit-id").value = "";
+      document.getElementById("tx-date").value = getTodayISO();
+      document.getElementById("tx-description").value = "";
+      document.getElementById("tx-amount").value = "";
+      document.getElementById("tx-receipt").value = "";
+      document.getElementById("tx-notes").value = "";
+      document.getElementById("tx-form-heading").querySelector("span:last-child").textContent = "Log Payout or Expense";
+      document.getElementById("tx-submit-btn").textContent = "Save Entry";
+      document.getElementById("tx-cancel-edit-btn").classList.add("hidden");
+
+      const shiftCheck = document.getElementById("tx-also-log-miles");
+      if (shiftCheck) shiftCheck.checked = false;
+      const shiftFields = document.getElementById("tx-shift-miles-fields");
+      if (shiftFields) shiftFields.classList.add("hidden");
+      const shiftMilesInput = document.getElementById("tx-shift-miles");
+      if (shiftMilesInput) shiftMilesInput.value = "";
+      const shiftRouteInput = document.getElementById("tx-shift-route");
+      if (shiftRouteInput) shiftRouteInput.value = "";
+      if (state.activeTab === "delivery") {
+        document.getElementById("quick-shift-miles-box").classList.remove("hidden");
+      }
+
+      populateCategoryDropdowns();
+    }
+
+    function startEditTransaction(txId) {
+      const list = getActiveLedgerArray();
+      const tx = list.find((item) => item.id === txId);
+      if (!tx) return;
+
+      document.getElementById("tx-edit-id").value = tx.id;
+      document.getElementById("tx-date").value = tx.date;
+      document.getElementById("tx-type").value = tx.type;
+      populateCategoryDropdowns();
+      document.getElementById("tx-category").value = tx.category;
+      document.getElementById("tx-description").value = tx.description;
+      document.getElementById("tx-amount").value = tx.amount;
+      document.getElementById("tx-deductible-pct").value = typeof tx.deductiblePct === "number" ? tx.deductiblePct : 100;
+      document.getElementById("tx-account").value = tx.account || "Business Checking";
+      document.getElementById("tx-receipt").value = tx.receipt || "";
+      document.getElementById("tx-notes").value = tx.notes || "";
+
+      document.getElementById("quick-shift-miles-box").classList.add("hidden");
+      document.getElementById("tx-form-heading").querySelector("span:last-child").textContent = "Edit Transaction";
+      document.getElementById("tx-submit-btn").textContent = "Update Entry";
+      document.getElementById("tx-cancel-edit-btn").classList.remove("hidden");
+      handleCategorySelectionChange();
+      document.getElementById("tx-entry-card").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // =========================================================================
+    // 9. INTEGRATED DELIVERY VEHICLE & MILEAGE LOGGING
+    // =========================================================================
+    function setMileageEntryMode(mode) {
+      state.mileageEntryMode = mode;
+      const directBtn = document.getElementById("mode-direct-btn");
+      const odoBtn = document.getElementById("mode-odometer-btn");
+      const directWrap = document.getElementById("direct-miles-wrapper");
+      const odoWrap = document.getElementById("odometer-miles-wrapper");
+
+      if (mode === "odometer") {
+        odoBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition";
+        directBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-400 transition";
+        directWrap.classList.add("hidden");
+        odoWrap.classList.remove("hidden");
+        autofillLastOdometerForVehicle();
+      } else {
+        directBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition";
+        odoBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-400 transition";
+        odoWrap.classList.add("hidden");
+        directWrap.classList.remove("hidden");
+      }
+      updateMileageLivePreview();
+    }
+
+    function autofillLastOdometerForVehicle() {
+      if (document.getElementById("mile-edit-id").value) return;
+      const vehicleId = document.getElementById("mile-vehicle").value;
+      const vehicleLogs = state.mileageLogs
+        .filter((m) => m.vehicleId === vehicleId && Number(m.odoEnd) > 0)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (Number(b.odoEnd) - Number(a.odoEnd)));
+
+      const startInput = document.getElementById("mile-odo-start");
+      if (vehicleLogs.length > 0 && !startInput.value) {
+        startInput.value = vehicleLogs[0].odoEnd;
+      }
+    }
+
+    function setTripPurpose(purpose) {
+      document.getElementById("mile-purpose").value = purpose;
+      document.querySelectorAll(".purpose-btn").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-purpose") === purpose;
+        if (isSelected) {
+          btn.className = "purpose-btn py-2 px-3 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-600 text-white shadow-sm transition";
+        } else {
+          btn.className = "purpose-btn py-2 px-3 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition";
+        }
+      });
+      updateMileageLivePreview();
+    }
+
+    function computeCurrentFormMiles() {
+      if (state.mileageEntryMode === "odometer") {
+        const start = parseFloat(document.getElementById("mile-odo-start").value);
+        const end = parseFloat(document.getElementById("mile-odo-end").value);
+        if (!isNaN(start) && !isNaN(end) && end >= start) {
+          return Number((end - start).toFixed(1));
+        }
+        return 0;
+      }
+      const direct = parseFloat(document.getElementById("mile-direct-input").value);
+      return !isNaN(direct) && direct > 0 ? Number(direct.toFixed(1)) : 0;
+    }
+
+    function updateMileageLivePreview() {
+      const miles = computeCurrentFormMiles();
+      const purpose = document.getElementById("mile-purpose").value;
+      const dateStr = document.getElementById("mile-date").value || getTodayISO();
+      const rate = getMileageRateForYear(getYearFromDate(dateStr));
+      const deduction = purpose === "personal" ? 0 : miles * rate;
+      document.getElementById("mile-preview-box").textContent = `${miles.toFixed(1)} mi • ${formatCurrency(deduction)}`;
+    }
+
+    function calculateVehicleStats() {
+      const statsMap = {};
+      state.settings.vehicles.forEach((v) => {
+        statsMap[v.id] = {
+          id: v.id,
+          name: v.name,
+          deliveryMiles: 0,
+          personalMiles: 0,
+          totalMiles: 0,
+          deduction: 0,
+          businessPct: 0
+        };
+      });
+
+      state.mileageLogs.forEach((m) => {
+        if (!matchesGlobalPeriod(m.date)) return;
+        if (!statsMap[m.vehicleId]) {
+          statsMap[m.vehicleId] = {
+            id: m.vehicleId,
+            name: getVehicleName(m.vehicleId),
+            deliveryMiles: 0,
+            personalMiles: 0,
+            totalMiles: 0,
+            deduction: 0,
+            businessPct: 0
+          };
+        }
+        const miles = Number(m.miles) || 0;
+        const rate = getMileageRateForYear(getYearFromDate(m.date));
+        const st = statsMap[m.vehicleId];
+        st.totalMiles += miles;
+
+        if ((m.purpose || "delivery") === "personal") {
+          st.personalMiles += miles;
+        } else {
+          st.deliveryMiles += miles;
+          st.deduction += miles * rate;
+        }
+      });
+
+      Object.values(statsMap).forEach((st) => {
+        st.businessPct = st.totalMiles > 0 ? (st.deliveryMiles / st.totalMiles) * 100 : 0;
+      });
+
+      return Object.values(statsMap);
+    }
+
+    function renderDeliveryMileageSection() {
+      const activeRate = getMileageRateForYear(state.globalYear === "ALL" ? "2026" : state.globalYear);
+      document.getElementById("delivery-active-rate-badge").textContent = `IRS Rate: $${activeRate.toFixed(3)} / mi`;
+
+      const vehicleStats = calculateVehicleStats();
+      const summaryGrid = document.getElementById("vehicle-summary-grid");
+      summaryGrid.innerHTML = vehicleStats
+        .map(
+          (v) => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Vehicle</span>
+                <h4 class="text-base font-extrabold text-slate-900 dark:text-white">${escapeHtml(v.name)}</h4>
+              </div>
+              <div class="text-right">
+                <span class="text-xs font-semibold text-slate-400 block">IRS Deduction</span>
+                <span class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">${formatCurrency(v.deduction)}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+              <div>
+                <span class="text-slate-400 block">Delivery Mi</span>
+                <span class="font-bold text-emerald-600 dark:text-emerald-400">${v.deliveryMiles.toFixed(1)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Personal Mi</span>
+                <span class="font-bold text-slate-600 dark:text-slate-300">${v.personalMiles.toFixed(1)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Business %</span>
+                <span class="font-bold text-sky-600 dark:text-sky-400">${v.businessPct.toFixed(1)}%</span>
+              </div>
+            </div>
+          </div>`
+        )
+        .join("");
+
+      const filterVehicle = document.getElementById("mile-filter-vehicle").value;
+      const filterPurpose = document.getElementById("mile-filter-purpose").value;
+
+      const filteredLogs = state.mileageLogs
+        .filter((m) => matchesGlobalPeriod(m.date))
+        .filter((m) => filterVehicle === "ALL" || m.vehicleId === filterVehicle)
+        .filter((m) => filterPurpose === "ALL" || (m.purpose || "delivery") === filterPurpose)
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      const tbody = document.getElementById("mileage-table-body");
+      if (filteredLogs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 px-4 text-center text-slate-400 text-sm">
+              No mileage trips logged for the selected period. Use "Log Vehicle Miles" above to record your first shift!
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredLogs
+        .map((m) => {
+          const miles = Number(m.miles) || 0;
+          const purpose = m.purpose || "delivery";
+          const isBusiness = purpose !== "personal";
+          const rate = getMileageRateForYear(getYearFromDate(m.date));
+          const deduction = isBusiness ? miles * rate : 0;
+          const badgeClass = isBusiness
+            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+            : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
+          const purposeLabel = isBusiness ? "Food Delivery" : "Personal";
+          const odoStr =
+            Number(m.odoEnd) > 0 ? `${Number(m.odoStart).toFixed(1)} → ${Number(m.odoEnd).toFixed(1)}` : "Direct Entry";
+
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">${escapeHtml(m.date)}</td>
+              <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">${escapeHtml(getVehicleName(m.vehicleId))}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${purposeLabel}</span>
+              </td>
+              <td class="py-3 px-4 text-slate-700 dark:text-slate-300">${escapeHtml(m.notes || "")}</td>
+              <td class="py-3 px-4 hidden md:table-cell font-mono text-xs text-slate-500">${odoStr}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap font-bold text-slate-900 dark:text-white">${miles.toFixed(1)} mi</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap font-extrabold ${isBusiness ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400"}">
+                ${isBusiness ? formatCurrency(deduction) : "$0.00"}
+              </td>
+              <td class="py-3 px-4 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-action="edit-mile" data-id="${escapeHtml(m.id)}" class="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition" title="Edit">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button type="button" data-action="delete-mile" data-id="${escapeHtml(m.id)}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Delete">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function resetMileageForm() {
+      document.getElementById("mile-edit-id").value = "";
+      document.getElementById("mile-date").value = getTodayISO();
+      document.getElementById("mile-direct-input").value = "";
+      document.getElementById("mile-odo-start").value = "";
+      document.getElementById("mile-odo-end").value = "";
+      document.getElementById("mile-notes").value = "";
+      setTripPurpose("delivery");
+      setMileageEntryMode(state.mileageEntryMode);
+      document.getElementById("mileage-form-heading").querySelector("span:last-child").textContent = "Log Vehicle Miles";
+      document.getElementById("mile-submit-btn").textContent = "Save Mileage";
+      document.getElementById("mileage-cancel-edit-btn").classList.add("hidden");
+      updateMileageLivePreview();
+    }
+
+    function startEditMileage(mileId) {
+      const m = state.mileageLogs.find((item) => item.id === mileId);
+      if (!m) return;
+
+      document.getElementById("mile-edit-id").value = m.id;
+      document.getElementById("mile-date").value = m.date;
+      document.getElementById("mile-vehicle").value = m.vehicleId;
+      setTripPurpose(m.purpose === "personal" ? "personal" : "delivery");
+      document.getElementById("mile-notes").value = m.notes || "";
+
+      if (Number(m.odoEnd) > 0) {
+        setMileageEntryMode("odometer");
+        document.getElementById("mile-odo-start").value = m.odoStart;
+        document.getElementById("mile-odo-end").value = m.odoEnd;
+      } else {
+        setMileageEntryMode("direct");
+        document.getElementById("mile-direct-input").value = m.miles;
+      }
+
+      document.getElementById("mileage-form-heading").querySelector("span:last-child").textContent = "Edit Mileage Trip";
+      document.getElementById("mile-submit-btn").textContent = "Update Mileage";
+      document.getElementById("mileage-cancel-edit-btn").classList.remove("hidden");
+      updateMileageLivePreview();
+      document.getElementById("mileage-entry-card").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // =========================================================================
+    // 10. TURBOTAX & QUARTERLY SUMMARY + CSV EXPORTS
+    // =========================================================================
+    function buildScheduleCBreakdown(txList, includeDeliveryMileage) {
+      const categoryTotals = {};
+      let grossReceipts = 0;
+      let returnsAllowances = 0;
+      let otherIncome = 0;
+      let totalCogs = 0;
+      let totalExpenses = 0;
+
+      txList.forEach((tx) => {
+        if (!matchesGlobalPeriod(tx.date)) return;
+        const amt = Number(tx.amount) || 0;
+        const pct = typeof tx.deductiblePct === "number" ? tx.deductiblePct : 100;
+        const effective = amt * (pct / 100);
+
+        if (tx.type === "income") {
+          if (tx.categoryCode === "Line 2") returnsAllowances += amt;
+          else if (tx.categoryCode === "Line 6") otherIncome += amt;
+          else grossReceipts += amt;
+        } else {
+          const key = `${tx.categoryCode || "Line 27a"}|${tx.category}`;
+          categoryTotals[key] = (categoryTotals[key] || 0) + effective;
+          if ((tx.categoryCode || "").startsWith("COGS")) {
+            totalCogs += effective;
+          } else {
+            totalExpenses += effective;
+          }
+        }
+      });
+
+      let mileageDeduction = 0;
+      let deliveryMiles = 0;
+      if (includeDeliveryMileage) {
+        state.mileageLogs.forEach((m) => {
+          if (!matchesGlobalPeriod(m.date)) return;
+          if ((m.purpose || "delivery") !== "delivery") return;
+          const miles = Number(m.miles) || 0;
+          const rate = getMileageRateForYear(getYearFromDate(m.date));
+          deliveryMiles += miles;
+          mileageDeduction += miles * rate;
+        });
+      }
+
+      const netGrossIncome = grossReceipts - returnsAllowances + otherIncome;
+      const grossProfit = netGrossIncome - totalCogs;
+      const totalAllExpenses = totalExpenses + mileageDeduction;
+      const netProfit = grossProfit - totalAllExpenses;
+
+      return {
+        grossReceipts,
+        returnsAllowances,
+        otherIncome,
+        netGrossIncome,
+        totalCogs,
+        grossProfit,
+        categoryTotals,
+        mileageDeduction,
+        deliveryMiles,
+        totalAllExpenses,
+        netProfit
+      };
+    }
+
+    function renderScheduleCCard(containerId, breakdown, showMileageLine) {
+      const container = document.getElementById(containerId);
+      const expenseEntries = Object.entries(breakdown.categoryTotals).sort((a, b) => a[0].localeCompare(b[0]));
+
+      let html = `
+        <div class="py-2 flex justify-between text-slate-600 dark:text-slate-300">
+          <span>Line 1 — Gross Receipts or Sales</span>
+          <span class="font-bold text-slate-900 dark:text-white">${formatCurrency(breakdown.grossReceipts)}</span>
+        </div>
+        <div class="py-2 flex justify-between text-slate-600 dark:text-slate-300">
+          <span>Line 2 — Returns &amp; Allowances</span>
+          <span class="font-semibold text-rose-600">-${formatCurrency(breakdown.returnsAllowances)}</span>
+        </div>
+        <div class="py-2 flex justify-between text-slate-600 dark:text-slate-300">
+          <span>Line 6 — Other Income</span>
+          <span class="font-semibold text-slate-900 dark:text-white">${formatCurrency(breakdown.otherIncome)}</span>
+        </div>
+        <div class="py-2 flex justify-between text-slate-600 dark:text-slate-300">
+          <span>Part III (Line 4) — Cost of Goods Sold (COGS)</span>
+          <span class="font-bold text-orange-600">-${formatCurrency(breakdown.totalCogs)}</span>
+        </div>
+        <div class="py-2.5 flex justify-between font-extrabold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-800/60 px-2 rounded-lg">
+          <span>Line 7 — Gross Income</span>
+          <span>${formatCurrency(breakdown.grossProfit)}</span>
+        </div>
+        <div class="pt-3 pb-1 text-xs font-extrabold uppercase tracking-wider text-slate-400">Part II — Deductible Expenses</div>
+      `;
+
+      if (showMileageLine) {
+        html += `
+          <div class="py-2 flex justify-between text-sky-700 dark:text-sky-300">
+            <span>Line 9 — Car &amp; Truck (Standard Mileage: ${breakdown.deliveryMiles.toFixed(1)} mi)</span>
+            <span class="font-bold">${formatCurrency(breakdown.mileageDeduction)}</span>
+          </div>
+        `;
+      }
+
+      if (expenseEntries.length === 0 && (!showMileageLine || breakdown.mileageDeduction === 0)) {
+        html += `<div class="py-3 text-xs text-slate-400 italic">No deductible expenses logged for this period.</div>`;
+      } else {
+        expenseEntries.forEach(([key, val]) => {
+          const [code, name] = key.split("|");
+          if (code.startsWith("COGS")) return;
+          html += `
+            <div class="py-2 flex justify-between gap-2 text-slate-600 dark:text-slate-300">
+              <span class="truncate"><strong class="text-slate-800 dark:text-slate-100">${escapeHtml(code)}</strong> — ${escapeHtml(name)}</span>
+              <span class="font-bold shrink-0">${formatCurrency(val)}</span>
+            </div>`;
+        });
+      }
+
+      html += `
+        <div class="py-2.5 mt-2 flex justify-between font-bold text-rose-600 dark:text-rose-400 border-t border-slate-200 dark:border-slate-700">
+          <span>Line 28 — Total Deductible Expenses</span>
+          <span>${formatCurrency(breakdown.totalAllExpenses)}</span>
+        </div>
+        <div class="py-3 flex justify-between text-base font-extrabold ${breakdown.netProfit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600"} bg-slate-100 dark:bg-slate-800 px-3 rounded-xl mt-2">
+          <span>Line 31 — Net Profit (or Loss)</span>
+          <span>${formatCurrency(breakdown.netProfit)}</span>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function renderSummaryView() {
+      const delBreakdown = buildScheduleCBreakdown(state.deliveryTransactions, true);
+      const llcBreakdown = buildScheduleCBreakdown(state.llcTransactions, false);
+
+      const combinedGross = delBreakdown.netGrossIncome + llcBreakdown.netGrossIncome;
+      const combinedDeductions =
+        delBreakdown.totalCogs +
+        delBreakdown.totalAllExpenses +
+        llcBreakdown.totalCogs +
+        llcBreakdown.totalAllExpenses;
+      const combinedNet = delBreakdown.netProfit + llcBreakdown.netProfit;
+      const taxPct = (Number(state.settings.taxSetAsidePct) || 25) / 100;
+      const combinedTax = combinedNet > 0 ? combinedNet * taxPct : 0;
+
+      document.getElementById("sum-combined-gross").textContent = formatCurrency(combinedGross);
+      document.getElementById("sum-combined-deductions").textContent = formatCurrency(combinedDeductions);
+      document.getElementById("sum-combined-net").textContent = formatCurrency(combinedNet);
+      document.getElementById("sum-combined-tax").textContent = formatCurrency(combinedTax);
+      document.getElementById("sum-tax-note").textContent = `At ${state.settings.taxSetAsidePct}% (${state.globalYear} / ${state.globalQuarter})`;
+
+      renderScheduleCCard("schedule-c-delivery-body", delBreakdown, true);
+      renderScheduleCCard("schedule-c-llc-body", llcBreakdown, false);
+
+      const vStats = calculateVehicleStats();
+      document.getElementById("turbotax-vehicle-summary").innerHTML = vStats
+        .map(
+          (v) => `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50/60 dark:bg-slate-800/40 space-y-2">
+            <div class="flex justify-between items-center">
+              <h4 class="font-extrabold text-slate-900 dark:text-white">${escapeHtml(v.name)}</h4>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                ${v.businessPct.toFixed(1)}% Business Use
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs">
+              <div>
+                <span class="text-slate-400 block">Food Delivery</span>
+                <span class="font-extrabold text-emerald-600 dark:text-emerald-400">${v.deliveryMiles.toFixed(1)} mi</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Personal</span>
+                <span class="font-bold text-slate-600 dark:text-slate-300">${v.personalMiles.toFixed(1)} mi</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Total Miles</span>
+                <span class="font-extrabold text-slate-900 dark:text-white">${v.totalMiles.toFixed(1)} mi</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Est. Deduction</span>
+                <span class="font-extrabold text-sky-600 dark:text-sky-400">${formatCurrency(v.deduction)}</span>
+              </div>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function downloadFile(filename, content, mimeType = "text/csv;charset=utf-8;") {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function csvEscape(val) {
+      const str = String(val ?? "");
+      if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function exportCurrentLedgerCSV() {
+      const isLLC = state.activeTab === "llc";
+      const list = getActiveLedgerArray().filter((tx) => matchesGlobalPeriod(tx.date));
+      const headers = ["Date", "Entity", "Type", "Schedule_C_Line", "Schedule_C_Category", "Description", "Account", "Receipt_Ref", "Gross_Amount", "Deductible_Pct", "Deductible_Amount", "Notes"];
+      const rows = list.map((tx) => {
+        const amt = Number(tx.amount) || 0;
+        const pct = typeof tx.deductiblePct === "number" ? tx.deductiblePct : 100;
+        return [
+          tx.date,
+          isLLC ? "BB&T LLC" : "Food Delivery Hustle",
+          tx.type,
+          tx.categoryCode || "",
+          tx.category,
+          tx.description,
+          tx.account || "",
+          tx.receipt || "",
+          amt.toFixed(2),
+          pct,
+          (amt * (pct / 100)).toFixed(2),
+          tx.notes || ""
+        ];
+      });
+
+      const csv = [headers, ...rows].map((r) => r.map(csvEscape).join(",")).join("\n");
+      const slug = isLLC ? "bbt_llc" : "food_delivery";
+      downloadFile(`${slug}_ledger_${state.globalYear}_${state.globalQuarter}.csv`, csv);
+      showToast("Exported Ledger CSV!", "success");
+    }
+
+    function exportMileageCSV() {
+      const list = state.mileageLogs.filter((m) => matchesGlobalPeriod(m.date));
+      const headers = ["Date", "Vehicle", "Purpose", "Route_Notes", "Odometer_Start", "Odometer_End", "Miles", "IRS_Rate", "Estimated_Deduction"];
+      const rows = list.map((m) => {
+        const miles = Number(m.miles) || 0;
+        const purpose = m.purpose || "delivery";
+        const rate = getMileageRateForYear(getYearFromDate(m.date));
+        const ded = purpose === "personal" ? 0 : miles * rate;
+        return [
+          m.date,
+          getVehicleName(m.vehicleId),
+          purpose,
+          m.notes || "",
+          m.odoStart || "",
+          m.odoEnd || "",
+          miles.toFixed(1),
+          rate.toFixed(3),
+          ded.toFixed(2)
+        ];
+      });
+
+      const csv = [headers, ...rows].map((r) => r.map(csvEscape).join(",")).join("\n");
+      downloadFile(`delivery_mileage_log_${state.globalYear}_${state.globalQuarter}.csv`, csv);
+      showToast("Exported Mileage Log CSV!", "success");
+    }
+
+    function exportTurboTaxSummaryCSV(scope = "COMBINED") {
+      const rows = [];
+      const headers = ["Business_Entity", "Tax_Year", "Quarter", "Schedule_C_Line", "Category", "Total_Amount"];
+
+      const appendEntity = (label, breakdown, includeMileage) => {
+        rows.push([label, state.globalYear, state.globalQuarter, "Line 1", "Gross Receipts or Sales", breakdown.grossReceipts.toFixed(2)]);
+        rows.push([label, state.globalYear, state.globalQuarter, "Line 2", "Returns and Allowances", breakdown.returnsAllowances.toFixed(2)]);
+        rows.push([label, state.globalYear, state.globalQuarter, "Line 6", "Other Income", breakdown.otherIncome.toFixed(2)]);
+        rows.push([label, state.globalYear, state.globalQuarter, "Part III Line 4", "Cost of Goods Sold (COGS)", breakdown.totalCogs.toFixed(2)]);
+        if (includeMileage) {
+          rows.push([label, state.globalYear, state.globalQuarter, "Line 9", `Car & Truck Standard Mileage (${breakdown.deliveryMiles.toFixed(1)} mi)`, breakdown.mileageDeduction.toFixed(2)]);
+        }
+        Object.entries(breakdown.categoryTotals).forEach(([key, val]) => {
+          const [code, name] = key.split("|");
+          if (code.startsWith("COGS")) return;
+          rows.push([label, state.globalYear, state.globalQuarter, code, name, val.toFixed(2)]);
+        });
+        rows.push([label, state.globalYear, state.globalQuarter, "Line 31", "Net Profit or Loss", breakdown.netProfit.toFixed(2)]);
+      };
+
+      if (scope === "DELIVERY" || scope === "COMBINED") {
+        appendEntity("Food Delivery Hustle (Brandoe)", buildScheduleCBreakdown(state.deliveryTransactions, true), true);
+      }
+      if (scope === "LLC" || scope === "COMBINED") {
+        appendEntity("BB&T LLC (Terrilyn)", buildScheduleCBreakdown(state.llcTransactions, false), false);
+      }
+
       const csv = [headers, ...rows].map((r) => r.map(csvEscape).join(",")).join("\n");
       downloadFile(`turbotax_schedule_c_${scope.toLowerCase()}_${state.globalYear}.csv`, csv);
       showToast("Exported TurboTax Schedule C Summary CSV!", "success");
@@ -1296,7 +2513,6 @@ service cloud.firestore {
                 : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
             } shadow-sm p-5 flex flex-col justify-between gap-4 transition">
               <div class="space-y-3">
-                <!-- Header Row -->
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -1321,7 +2537,6 @@ service cloud.firestore {
                   </div>
                 </div>
 
-                <!-- Editable Price, App Discount & Fuel Grade Inputs -->
                 <div class="grid grid-cols-3 gap-2 pt-1">
                   <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pump ($/gal)</label>
@@ -1342,13 +2557,11 @@ service cloud.firestore {
                   </div>
                 </div>
 
-                <!-- Location / App Promo Notes -->
                 <div>
                   <input type="text" data-gas-id="${escapeHtml(st.id)}" data-gas-field="notes" value="${escapeHtml(st.notes || "")}" placeholder="Station street or app promo note..." class="gas-inline-note w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
                 </div>
               </div>
 
-              <!-- Footer Actions: Live Search Links + Log Fill-Up -->
               <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
                 <div class="flex items-center justify-between text-[11px] text-slate-400">
                   <span>${updatedLabel}</span>
@@ -1377,7 +2590,7 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 11. NAVIGATION & MODAL CONTROLLERS
+    // 11. NAVIGATION & SETTINGS CONTROLLERS
     // =========================================================================
     function switchTab(tabName) {
       state.activeTab = tabName;
@@ -1416,6 +2629,8 @@ service cloud.firestore {
       }
     }
 
+    window.switchTab = switchTab;
+
     function renderCurrentView() {
       if (state.activeTab === "delivery" || state.activeTab === "llc") {
         renderLedgerView();
@@ -1425,7 +2640,265 @@ service cloud.firestore {
         renderSummaryView();
       }
     }
-// ... existing code ... -->
+
+    function renderSettingsVehicleList() {
+      const container = document.getElementById("settings-vehicle-list");
+      container.innerHTML = state.settings.vehicles
+        .map(
+          (v, idx) => `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+            <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(v.name)}</span>
+            ${
+              state.settings.vehicles.length > 1
+                ? `<button type="button" data-remove-vehicle-idx="${idx}" class="text-rose-500 hover:text-rose-700 font-bold">Remove</button>`
+                : `<span class="text-[11px] text-slate-400">Primary</span>`
+            }
+          </div>`
+        )
+        .join("");
+    }
+
+    // =========================================================================
+    // 12. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function bindEventListeners() {
+      // Top Tabs
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+      });
+
+      // Global Year & Quarter Selectors
+      document.getElementById("global-year-select").addEventListener("change", (e) => {
+        state.globalYear = e.target.value;
+        updateMileageLivePreview();
+        renderCurrentView();
+      });
+
+      document.getElementById("global-quarter-select").addEventListener("change", (e) => {
+        state.globalQuarter = e.target.value;
+        renderCurrentView();
+      });
+
+      // Quick Action Buttons in Banner
+      document.getElementById("quick-add-income-btn").addEventListener("click", () => {
+        resetTransactionForm();
+        document.getElementById("tx-type").value = "income";
+        populateCategoryDropdowns();
+        document.getElementById("tx-description").focus();
+      });
+
+      document.getElementById("quick-add-expense-btn").addEventListener("click", () => {
+        resetTransactionForm();
+        document.getElementById("tx-type").value = "expense";
+        populateCategoryDropdowns();
+        document.getElementById("tx-description").focus();
+      });
+
+      document.getElementById("quick-add-miles-btn").addEventListener("click", () => {
+        resetMileageForm();
+        const card = document.getElementById("mileage-entry-card");
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (state.mileageEntryMode === "odometer") {
+          document.getElementById("mile-odo-end").focus();
+        } else {
+          document.getElementById("mile-direct-input").focus();
+        }
+      });
+
+      // Optional Shift Mileage Checkbox inside Food Delivery Transaction Form
+      document.getElementById("tx-also-log-miles").addEventListener("change", (e) => {
+        const fields = document.getElementById("tx-shift-miles-fields");
+        if (e.target.checked) {
+          fields.classList.remove("hidden");
+        } else {
+          fields.classList.add("hidden");
+        }
+      });
+
+      // Transaction Form Interactions
+      document.getElementById("tx-type").addEventListener("change", populateCategoryDropdowns);
+      document.getElementById("tx-category").addEventListener("change", handleCategorySelectionChange);
+      document.getElementById("tx-amount").addEventListener("input", updateTransactionPreview);
+      document.getElementById("tx-deductible-pct").addEventListener("input", updateTransactionPreview);
+      document.getElementById("tx-cancel-edit-btn").addEventListener("click", resetTransactionForm);
+
+      document.getElementById("transaction-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("tx-edit-id").value;
+        const typeVal = document.getElementById("tx-type").value;
+        const categoryName = document.getElementById("tx-category").value;
+        const catMeta = (SCHEDULE_C_CATEGORIES[typeVal] || []).find((c) => c.name === categoryName);
+
+        const record = {
+          id: editId || generateId(state.activeTab === "llc" ? "llc" : "del"),
+          date: document.getElementById("tx-date").value,
+          type: typeVal,
+          categoryCode: catMeta ? catMeta.code : "",
+          category: categoryName,
+          description: document.getElementById("tx-description").value.trim(),
+          amount: parseFloat(document.getElementById("tx-amount").value) || 0,
+          deductiblePct: Math.min(100, Math.max(0, parseFloat(document.getElementById("tx-deductible-pct").value) ?? 100)),
+          account: document.getElementById("tx-account").value,
+          receipt: document.getElementById("tx-receipt").value.trim(),
+          notes: document.getElementById("tx-notes").value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+
+        const list = getActiveLedgerArray();
+        if (editId) {
+          const idx = list.findIndex((item) => item.id === editId);
+          if (idx !== -1) list[idx] = record;
+        } else {
+          list.push(record);
+        }
+
+        // Check if optional shift mileage was checked on the Food Delivery tab
+        let loggedLinkedMiles = false;
+        if (!editId && state.activeTab === "delivery" && document.getElementById("tx-also-log-miles").checked) {
+          const shiftMiles = parseFloat(document.getElementById("tx-shift-miles").value) || 0;
+          if (shiftMiles > 0) {
+            const mileRecord = {
+              id: generateId("mile"),
+              date: record.date,
+              vehicleId: document.getElementById("tx-shift-vehicle").value,
+              purpose: "delivery",
+              miles: Number(shiftMiles.toFixed(1)),
+              odoStart: 0,
+              odoEnd: 0,
+              notes: document.getElementById("tx-shift-route").value.trim() || `${record.description} shift`,
+              updatedAt: new Date().toISOString()
+            };
+            state.mileageLogs.push(mileRecord);
+            await syncRecordToCloud("delivery_mileage", mileRecord);
+            loggedLinkedMiles = true;
+          }
+        }
+
+        saveToLocalStorage();
+        await syncRecordToCloud(getActiveCollectionName(), record);
+        resetTransactionForm();
+        renderLedgerView();
+        showToast(
+          editId
+            ? "Transaction updated!"
+            : loggedLinkedMiles
+            ? "Transaction & shift mileage saved!"
+            : "Transaction saved!",
+          "success"
+        );
+      });
+
+      // Ledger Table Filters & Row Actions
+      document.getElementById("ledger-search").addEventListener("input", renderLedgerView);
+      document.getElementById("ledger-filter-type").addEventListener("change", renderLedgerView);
+      document.getElementById("ledger-filter-category").addEventListener("change", renderLedgerView);
+      document.getElementById("export-current-ledger-csv-btn").addEventListener("click", exportCurrentLedgerCSV);
+
+      document.getElementById("ledger-table-body").addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+
+        if (action === "edit-tx") {
+          startEditTransaction(id);
+        } else if (action === "delete-tx") {
+          const confirmed = await showConfirmModal("Delete Transaction", "Are you sure you want to delete this transaction from your tax ledger?");
+          if (!confirmed) return;
+          if (state.activeTab === "llc") {
+            state.llcTransactions = state.llcTransactions.filter((t) => t.id !== id);
+          } else {
+            state.deliveryTransactions = state.deliveryTransactions.filter((t) => t.id !== id);
+          }
+          saveToLocalStorage();
+          await deleteRecordFromCloud(getActiveCollectionName(), id);
+          renderLedgerView();
+          showToast("Transaction deleted.", "info");
+        }
+      });
+
+      // Mileage Form Interactions
+      document.getElementById("mode-direct-btn").addEventListener("click", () => setMileageEntryMode("direct"));
+      document.getElementById("mode-odometer-btn").addEventListener("click", () => setMileageEntryMode("odometer"));
+      document.getElementById("mile-vehicle").addEventListener("change", () => {
+        if (state.mileageEntryMode === "odometer") {
+          document.getElementById("mile-odo-start").value = "";
+          autofillLastOdometerForVehicle();
+        }
+      });
+
+      document.querySelectorAll(".purpose-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setTripPurpose(btn.getAttribute("data-purpose")));
+      });
+
+      ["mile-direct-input", "mile-odo-start", "mile-odo-end", "mile-date"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateMileageLivePreview);
+      });
+
+      document.getElementById("mileage-cancel-edit-btn").addEventListener("click", resetMileageForm);
+
+      document.getElementById("mileage-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const miles = computeCurrentFormMiles();
+        if (miles <= 0) {
+          showToast("Please enter valid trip miles (or an End odometer reading greater than Start).", "error");
+          return;
+        }
+
+        const editId = document.getElementById("mile-edit-id").value;
+        const isOdo = state.mileageEntryMode === "odometer";
+
+        const record = {
+          id: editId || generateId("mile"),
+          date: document.getElementById("mile-date").value,
+          vehicleId: document.getElementById("mile-vehicle").value,
+          purpose: document.getElementById("mile-purpose").value,
+          miles,
+          odoStart: isOdo ? parseFloat(document.getElementById("mile-odo-start").value) || 0 : 0,
+          odoEnd: isOdo ? parseFloat(document.getElementById("mile-odo-end").value) || 0 : 0,
+          notes: document.getElementById("mile-notes").value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+
+        if (editId) {
+          const idx = state.mileageLogs.findIndex((item) => item.id === editId);
+          if (idx !== -1) state.mileageLogs[idx] = record;
+        } else {
+          state.mileageLogs.push(record);
+        }
+
+        saveToLocalStorage();
+        await syncRecordToCloud("delivery_mileage", record);
+        resetMileageForm();
+        renderLedgerView();
+        showToast(editId ? "Mileage trip updated!" : "Mileage trip saved!", "success");
+      });
+
+      // Mileage Table Filters & Actions
+      document.getElementById("mile-filter-vehicle").addEventListener("change", renderDeliveryMileageSection);
+      document.getElementById("mile-filter-purpose").addEventListener("change", renderDeliveryMileageSection);
+      document.getElementById("export-mileage-csv-btn").addEventListener("click", exportMileageCSV);
+      document.getElementById("export-summary-mileage-btn").addEventListener("click", exportMileageCSV);
+
+      document.getElementById("mileage-table-body").addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+
+        if (action === "edit-mile") {
+          startEditMileage(id);
+        } else if (action === "delete-mile") {
+          const confirmed = await showConfirmModal("Delete Mileage Entry", "Are you sure you want to delete this trip from your mileage log?");
+          if (!confirmed) return;
+          state.mileageLogs = state.mileageLogs.filter((m) => m.id !== id);
+          saveToLocalStorage();
+          await deleteRecordFromCloud("delivery_mileage", id);
+          renderLedgerView();
+          showToast("Mileage trip deleted.", "info");
+        }
+      });
+
       // Summary & Exports
       document.getElementById("export-turbotax-csv-btn").addEventListener("click", () => exportTurboTaxSummaryCSV("COMBINED"));
       document.getElementById("export-delivery-tt-btn").addEventListener("click", () => exportTurboTaxSummaryCSV("DELIVERY"));
@@ -1530,14 +3003,131 @@ service cloud.firestore {
         downloadFile(`hustle_llc_backup_${getTodayISO()}.json`, JSON.stringify(backup, null, 2), "application/json");
         showToast("JSON Backup downloaded!", "success");
       });
-// ... existing code ... -->
-          if (Array.isArray(parsed.deliveryTransactions)) state.deliveryTransactions = parsed.deliveryTransactions;
-          if (Array.isArray(parsed.llcTransactions)) state.llcTransactions = parsed.llcTransactions;
-          if (Array.isArray(parsed.mileageLogs)) state.mileageLogs = parsed.mileageLogs;
-          if (Array.isArray(parsed.gasStations)) state.gasStations = parsed.gasStations;
-          if (parsed.settings) state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
-          saveToLocalStorage();
-          renderCurrentView();
-          showToast("Backup restored successfully!", "success");
-        } catch (err) {
-// ... existing code ... -->
+
+      document.getElementById("import-json-backup-input").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed.deliveryTransactions)) state.deliveryTransactions = parsed.deliveryTransactions;
+            if (Array.isArray(parsed.llcTransactions)) state.llcTransactions = parsed.llcTransactions;
+            if (Array.isArray(parsed.mileageLogs)) state.mileageLogs = parsed.mileageLogs;
+            if (Array.isArray(parsed.gasStations)) state.gasStations = parsed.gasStations;
+            if (parsed.settings) state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+            saveToLocalStorage();
+            populateVehicleDropdowns();
+            renderCurrentView();
+            showToast("Backup restored successfully!", "success");
+          } catch (err) {
+            showToast("Invalid JSON backup file.", "error");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Sync Modal Actions
+      document.getElementById("save-firebase-config-btn").addEventListener("click", async () => {
+        const raw = document.getElementById("firebase-config-input").value;
+        const parsed = parseFirebaseConfig(raw);
+        if (!parsed) {
+          showToast("Could not read Firebase config. Please paste valid config JSON or JS.", "error");
+          return;
+        }
+        localStorage.removeItem(STORAGE_KEYS.FIREBASE_DISABLED);
+        localStorage.setItem(STORAGE_KEYS.FIREBASE_CONFIG, JSON.stringify(parsed, null, 2));
+        await connectToFirestore(parsed, false);
+      });
+
+      document.getElementById("push-local-to-cloud-btn").addEventListener("click", pushAllLocalDataToCloud);
+
+      document.getElementById("reset-default-firebase-btn").addEventListener("click", async () => {
+        localStorage.removeItem(STORAGE_KEYS.FIREBASE_DISABLED);
+        localStorage.setItem(STORAGE_KEYS.FIREBASE_CONFIG, JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2));
+        document.getElementById("firebase-config-input").value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+        await connectToFirestore(DEFAULT_FIREBASE_CONFIG, false);
+      });
+
+      document.getElementById("disconnect-firebase-btn").addEventListener("click", () => {
+        localStorage.setItem(STORAGE_KEYS.FIREBASE_DISABLED, "1");
+        state.unsubscribers.forEach((u) => { try { u(); } catch (e) {} });
+        state.unsubscribers = [];
+        state.firestoreDb = null;
+        updateSyncStatusUI(false, "Local Offline Mode");
+        showToast("Switched to Local Offline Mode.", "info");
+      });
+
+      // Settings Modal Actions
+      document.getElementById("add-vehicle-btn").addEventListener("click", () => {
+        const nameInput = document.getElementById("new-vehicle-name");
+        const name = nameInput.value.trim();
+        if (!name) return;
+        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Math.floor(Math.random() * 1000);
+        state.settings.vehicles.push({ id, name });
+        nameInput.value = "";
+        renderSettingsVehicleList();
+      });
+
+      document.getElementById("settings-vehicle-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-remove-vehicle-idx]");
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute("data-remove-vehicle-idx"), 10);
+        if (!isNaN(idx) && state.settings.vehicles.length > 1) {
+          state.settings.vehicles.splice(idx, 1);
+          renderSettingsVehicleList();
+        }
+      });
+
+      document.getElementById("save-settings-btn").addEventListener("click", () => {
+        state.settings.rate2026 = parseFloat(document.getElementById("setting-rate-2026").value) || 0.725;
+        state.settings.rate2025 = parseFloat(document.getElementById("setting-rate-2025").value) || 0.70;
+        state.settings.taxSetAsidePct = parseFloat(document.getElementById("setting-tax-pct").value) || 25;
+        saveToLocalStorage();
+        populateVehicleDropdowns();
+        closeSettingsModal();
+        renderCurrentView();
+        showToast("Settings saved!", "success");
+      });
+
+      // Close Modals on Backdrop Click
+      ["sync-modal", "settings-modal"].forEach((modalId) => {
+        const el = document.getElementById(modalId);
+        el.addEventListener("click", (e) => {
+          if (e.target === el) el.classList.add("hidden");
+        });
+      });
+    }
+
+    // Boot Application
+    async function initApp() {
+      loadFromLocalStorage();
+      populateVehicleDropdowns();
+      populateCategoryDropdowns();
+      resetTransactionForm();
+      resetMileageForm();
+      bindEventListeners();
+      switchTab("delivery");
+
+      // Automatically connect to baked-in homestock-932a0 Firebase config unless explicitly set to Offline Mode
+      const isDisabled = localStorage.getItem(STORAGE_KEYS.FIREBASE_DISABLED) === "1";
+      if (isDisabled) {
+        updateSyncStatusUI(false, "Local Offline Mode");
+        document.getElementById("firebase-config-input").value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      } else {
+        const savedRaw = localStorage.getItem(STORAGE_KEYS.FIREBASE_CONFIG);
+        const parsedConfig = parseFirebaseConfig(savedRaw) || DEFAULT_FIREBASE_CONFIG;
+        document.getElementById("firebase-config-input").value = JSON.stringify(parsedConfig, null, 2);
+        await connectToFirestore(parsedConfig, true);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
