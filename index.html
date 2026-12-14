@@ -34,6 +34,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Identity Services for Least-Privilege Google Drive Receipt Upload (drive.file) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -53,6 +55,9 @@
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
+  <!-- Hidden Quick-Attach Receipt Input for Existing Ledger Rows -->
+  <input type="file" id="row-quick-receipt-input" accept="image/*" capture="environment" class="hidden" />
+
   <!-- Top Header Bar -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -67,7 +72,7 @@
               Hustle &amp; LLC Tax Ledger
             </h1>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Schedule C &amp; Mileage Tracker
+              Schedule C, Mileage &amp; Drive Receipts
             </p>
           </div>
         </div>
@@ -96,6 +101,12 @@
             </select>
           </div>
 
+          <!-- Google Drive Status Pill Button -->
+          <button id="header-drive-btn" type="button" title="Connect Google Drive for Receipt Uploads" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition shadow-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer">
+            <span id="drive-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            <span id="drive-status-label">Drive: Ready</span>
+          </button>
+
           <!-- Sync Status Pill Button -->
           <button id="open-sync-modal-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition shadow-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer">
             <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
@@ -103,7 +114,7 @@
           </button>
 
           <!-- Settings Button -->
-          <button id="open-settings-modal-btn" type="button" title="Tax Rates & Gas Defaults" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
+          <button id="open-settings-modal-btn" type="button" title="Tax Rates, Google Drive & Gas Defaults" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
             <i data-lucide="settings" class="w-5 h-5"></i>
           </button>
 
@@ -184,6 +195,8 @@
 
           <form id="del-tx-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
             <input type="hidden" id="del-tx-edit-id" value="" />
+            <input type="hidden" id="del-tx-existing-receipt-url" value="" />
+            <input type="hidden" id="del-tx-existing-receipt-name" value="" />
 
             <!-- Date -->
             <div class="lg:col-span-4">
@@ -227,7 +240,6 @@
             <div class="lg:col-span-7">
               <label for="del-tx-desc" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Description *</label>
               <input type="text" id="del-tx-desc" required placeholder="e.g., Dinner shift payout, Insulated hot bag, Phone mount..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
-              <!-- Suggested Category Pill Container (Does NOT change dropdown automatically) -->
               <div id="delivery-category-suggestion" class="mt-1.5 min-h-[24px]"></div>
             </div>
 
@@ -260,7 +272,7 @@
               </select>
             </div>
 
-            <!-- IRS Double-Dip Reminder Alert (Shown when Line 9 is selected) -->
+            <!-- IRS Double-Dip Reminder Alert -->
             <div id="del-line9-warning" class="hidden sm:col-span-2 lg:col-span-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
               <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
               <div>
@@ -272,6 +284,31 @@
             <div class="sm:col-span-2 lg:col-span-12">
               <label for="del-tx-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Notes</label>
               <input type="text" id="del-tx-notes" placeholder="Optional details for TurboTax audit trail..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <!-- Google Drive Receipt Scanner / Attachment Block -->
+            <div class="sm:col-span-2 lg:col-span-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold shadow-sm cursor-pointer transition">
+                    <span>📷 Scan Receipt</span>
+                    <input type="file" id="del-receipt-input" accept="image/*" capture="environment" class="hidden" />
+                  </label>
+                  <span id="del-receipt-status" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Uploads compressed copy to <code class="font-mono text-[11px]">BT-Hustle-Receipts/Food-Delivery</code>
+                  </span>
+                </div>
+                <button type="button" id="del-receipt-remove-btn" class="hidden text-xs font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 cursor-pointer">
+                  Remove Photo
+                </button>
+              </div>
+              <div id="del-receipt-preview-box" class="hidden flex items-center gap-3 pt-1">
+                <img id="del-receipt-thumb" src="" alt="Receipt preview" class="w-14 h-14 object-cover rounded-lg border border-slate-300 dark:border-slate-700 shadow-sm" />
+                <div class="text-xs space-y-0.5">
+                  <p id="del-receipt-filename" class="font-bold text-slate-800 dark:text-slate-100">receipt.jpg</p>
+                  <p id="del-receipt-size-note" class="text-[11px] text-emerald-600 dark:text-emerald-400">Compressed &amp; ready to upload to Google Drive on save</p>
+                </div>
+              </div>
             </div>
 
             <!-- Optional Shift Mileage Quick-Log -->
@@ -311,7 +348,6 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
                 <span>Log Vehicle Miles</span>
               </h2>
-              <!-- Entry Mode Toggle: Trip Miles vs Odometer -->
               <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
                 <button type="button" id="mile-mode-trip-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">
                   Trip Miles
@@ -323,13 +359,11 @@
             </div>
 
             <form id="mile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <!-- Date -->
               <div>
                 <label for="mile-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Date *</label>
                 <input type="date" id="mile-date" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
               </div>
 
-              <!-- Vehicle Selector -->
               <div>
                 <label for="mile-vehicle" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vehicle *</label>
                 <select id="mile-vehicle" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none">
@@ -338,7 +372,6 @@
                 </select>
               </div>
 
-              <!-- Purpose Toggle -->
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trip Purpose *</label>
                 <div class="grid grid-cols-2 gap-2">
@@ -352,13 +385,11 @@
                 <input type="hidden" id="mile-purpose" value="business" />
               </div>
 
-              <!-- Trip Miles Input -->
               <div id="mile-trip-input-wrap" class="sm:col-span-2">
                 <label for="mile-trip-miles" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trip Miles *</label>
                 <input type="number" id="mile-trip-miles" step="0.1" min="0" placeholder="e.g., 42.5" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-extrabold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
               </div>
 
-              <!-- Odometer Start / End Inputs -->
               <div id="mile-odo-input-wrap" class="hidden sm:col-span-2 grid grid-cols-2 gap-2.5">
                 <div>
                   <label for="mile-odo-start" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Odometer Start *</label>
@@ -370,13 +401,11 @@
                 </div>
               </div>
 
-              <!-- Notes -->
               <div class="sm:col-span-2">
                 <label for="mile-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Route / Shift Notes *</label>
                 <input type="text" id="mile-notes" required placeholder="e.g., DoorDash dinner shift Downtown Raleigh" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
               </div>
 
-              <!-- Live Preview & Submit -->
               <div class="flex flex-col justify-end">
                 <span class="block text-[11px] font-semibold text-slate-400 mb-1">Est. Deduction</span>
                 <div id="mile-live-preview" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-extrabold text-sky-700 dark:text-sky-300">
@@ -424,6 +453,7 @@
                 <th class="py-3 px-4">Platform / Description</th>
                 <th class="py-3 px-4">Schedule C Category</th>
                 <th class="py-3 px-4 hidden md:table-cell">Payment</th>
+                <th class="py-3 px-4 text-center">Receipt</th>
                 <th class="py-3 px-4 text-right">Amount</th>
                 <th class="py-3 px-4 text-center">Actions</th>
               </tr>
@@ -519,6 +549,8 @@
 
         <form id="llc-tx-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
           <input type="hidden" id="llc-tx-edit-id" value="" />
+          <input type="hidden" id="llc-tx-existing-receipt-url" value="" />
+          <input type="hidden" id="llc-tx-existing-receipt-name" value="" />
 
           <!-- Date -->
           <div class="lg:col-span-3">
@@ -556,7 +588,6 @@
           <div class="sm:col-span-2 lg:col-span-6">
             <label for="llc-tx-desc" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Description *</label>
             <input type="text" id="llc-tx-desc" required placeholder="e.g., Wholesale inventory lot, Bubble mailers & labels, Etsy seller fees..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-            <!-- Suggested Category Pill Container (Does NOT change dropdown automatically) -->
             <div id="llc-category-suggestion" class="mt-1.5 min-h-[24px]"></div>
           </div>
 
@@ -614,6 +645,31 @@
             </select>
           </div>
 
+          <!-- Google Drive Receipt Scanner / Attachment Block for BB&T LLC -->
+          <div class="sm:col-span-2 lg:col-span-12 rounded-xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer transition">
+                  <span>📷 Scan Receipt</span>
+                  <input type="file" id="llc-receipt-input" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <span id="llc-receipt-status" class="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Uploads compressed copy to <code class="font-mono text-[11px]">BT-Hustle-Receipts/BBT-LLC</code>
+                </span>
+              </div>
+              <button type="button" id="llc-receipt-remove-btn" class="hidden text-xs font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 cursor-pointer">
+                Remove Photo
+              </button>
+            </div>
+            <div id="llc-receipt-preview-box" class="hidden flex items-center gap-3 pt-1">
+              <img id="llc-receipt-thumb" src="" alt="LLC receipt preview" class="w-14 h-14 object-cover rounded-lg border border-slate-300 dark:border-slate-700 shadow-sm" />
+              <div class="text-xs space-y-0.5">
+                <p id="llc-receipt-filename" class="font-bold text-slate-800 dark:text-slate-100">llc_receipt.jpg</p>
+                <p id="llc-receipt-size-note" class="text-[11px] text-indigo-600 dark:text-indigo-400">Compressed &amp; ready to upload to Google Drive on save</p>
+              </div>
+            </div>
+          </div>
+
           <!-- Notes -->
           <div class="sm:col-span-2 lg:col-span-9">
             <label for="llc-tx-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Notes</label>
@@ -656,7 +712,8 @@
                 <th class="py-3 px-4">Date</th>
                 <th class="py-3 px-4">Vendor / Description</th>
                 <th class="py-3 px-4">Schedule C Category</th>
-                <th class="py-3 px-4 hidden md:table-cell">Receipt / Method</th>
+                <th class="py-3 px-4 hidden md:table-cell">Receipt # / Method</th>
+                <th class="py-3 px-4 text-center">Drive Scan</th>
                 <th class="py-3 px-4 text-right">Gross</th>
                 <th class="py-3 px-4 text-right">Deductible</th>
                 <th class="py-3 px-4 text-center">Actions</th>
@@ -873,7 +930,7 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Cloud Sync &amp; Data Backup</h3>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Cloud Sync, Google Drive &amp; Backup</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">Firebase Project: <code class="font-mono text-emerald-600 dark:text-emerald-400">homestock-932a0</code></p>
         </div>
         <button type="button" id="close-sync-modal-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
@@ -883,6 +940,27 @@
 
       <div id="sync-modal-status-box" class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
         Connecting to Firebase Firestore...
+      </div>
+
+      <!-- Google Drive Receipt Folder Connection Box -->
+      <div class="rounded-xl bg-sky-50/70 dark:bg-sky-950/30 p-4 border border-sky-200 dark:border-sky-900 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-sky-800 dark:text-sky-300">Google Drive Receipts (<code class="font-mono">drive.file</code>)</p>
+            <p id="modal-drive-status-text" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+              Ready — authorizes only files created by this app inside <code class="font-mono">BT-Hustle-Receipts</code>.
+            </p>
+          </div>
+          <button type="button" id="modal-connect-drive-btn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0">
+            Connect Google Drive
+          </button>
+        </div>
+        <div id="modal-drive-folder-link-wrap" class="hidden pt-1">
+          <a id="modal-drive-folder-link" href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 dark:text-sky-300 underline">
+            <span>Open BT-Hustle-Receipts Folder in Google Drive</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
       </div>
 
       <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3.5 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
@@ -929,9 +1007,9 @@
   <!-- MODAL 2: SETTINGS MODAL                                               -->
   <!-- ===================================================================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full shadow-2xl p-6 space-y-5">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full shadow-2xl p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Tax Rates &amp; Gas Finder Settings</h3>
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Tax Rates, Google Drive &amp; Gas Settings</h3>
         <button type="button" id="close-settings-modal-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -964,6 +1042,12 @@
           </div>
         </div>
 
+        <div>
+          <label for="set-google-client-id" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Google OAuth 2.0 Web Client ID (Drive Receipts)</label>
+          <input type="text" id="set-google-client-id" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono" />
+          <p class="text-[11px] text-slate-400 mt-1">Pre-configured with your <code class="font-mono">homestock-932a0</code> Web Client ID using <code class="font-mono">drive.file</code> scope.</p>
+        </div>
+
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow cursor-pointer">
             Save Settings
@@ -974,7 +1058,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- FIREBASE v10 MODULAR SDK + FULL APPLICATION SCRIPT                    -->
+  <!-- FIREBASE v10 MODULAR SDK + GOOGLE DRIVE RECEIPT UPLOADER + APP LOGIC  -->
   <!-- ===================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -997,6 +1081,10 @@
       appId: "1:517897082844:web:774fc0e573da10e4f32119"
     };
 
+    // 2. Pre-embedded Google OAuth 2.0 Web Client ID (Least-Privilege drive.file Scope)
+    const DEFAULT_GOOGLE_CLIENT_ID = "638623872737-985q4lrpe7hdni60dj2s6u1oseo6vb44.apps.googleusercontent.com";
+    const GOOGLE_DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+
     // LocalStorage Keys
     const LS_KEYS = {
       DELIVERY_TX: "bt_hustle_delivery_tx_v2",
@@ -1004,6 +1092,7 @@
       LLC_TX: "bt_hustle_llc_tx_v2",
       GAS_STATIONS: "bt_hustle_gas_stations_v2",
       SETTINGS: "bt_hustle_settings_v2",
+      DRIVE_FOLDERS: "bt_hustle_drive_folders_v1",
       THEME: "bt_hustle_theme"
     };
 
@@ -1013,7 +1102,8 @@
       rate2026: 0.725,
       rate2027: 0.725,
       gasArea: "Raleigh, NC",
-      tankGallons: 15
+      tankGallons: 15,
+      googleClientId: DEFAULT_GOOGLE_CLIENT_ID
     };
 
     // Default 5 Gas Station Apps
@@ -1064,9 +1154,16 @@
       llcTransactions: [],
       gasStations: [],
       settings: { ...DEFAULT_SETTINGS },
-      mileEntryMode: "trip", // 'trip' | 'odo'
+      mileEntryMode: "trip",
       db: null,
-      cloudConnected: false
+      cloudConnected: false,
+      // Google Drive OAuth & Pending Receipt State
+      driveAccessToken: null,
+      driveTokenExpiresAt: 0,
+      driveFolders: { rootId: "", deliveryId: "", llcId: "" },
+      pendingDelReceipt: null, // { blob, previewUrl, originalName, sizeKB }
+      pendingLlcReceipt: null, // { blob, previewUrl, originalName, sizeKB }
+      rowAttachTarget: null // { ledger: 'delivery' | 'llc', id: string }
     };
 
     // =========================================================================
@@ -1132,7 +1229,7 @@
         div.style.opacity = "0";
         div.style.transform = "translateY(6px)";
         setTimeout(() => div.remove(), 300);
-      }, 3000);
+      }, 3400);
     }
 
     // =========================================================================
@@ -1145,6 +1242,7 @@
         const lTx = localStorage.getItem(LS_KEYS.LLC_TX);
         const gas = localStorage.getItem(LS_KEYS.GAS_STATIONS);
         const set = localStorage.getItem(LS_KEYS.SETTINGS);
+        const folders = localStorage.getItem(LS_KEYS.DRIVE_FOLDERS);
 
         if (dTx) appState.deliveryTransactions = JSON.parse(dTx);
         if (dMil) appState.deliveryMileage = JSON.parse(dMil);
@@ -1154,6 +1252,12 @@
           appState.gasStations = DEFAULT_GAS_STATIONS.map((s) => ({ ...s }));
         }
         if (set) appState.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(set) };
+        if (!appState.settings.googleClientId) {
+          appState.settings.googleClientId = DEFAULT_GOOGLE_CLIENT_ID;
+        }
+        if (folders) {
+          appState.driveFolders = { rootId: "", deliveryId: "", llcId: "", ...JSON.parse(folders) };
+        }
       } catch (e) {
         console.error("Local load error:", e);
       }
@@ -1166,6 +1270,7 @@
         localStorage.setItem(LS_KEYS.LLC_TX, JSON.stringify(appState.llcTransactions));
         localStorage.setItem(LS_KEYS.GAS_STATIONS, JSON.stringify(appState.gasStations));
         localStorage.setItem(LS_KEYS.SETTINGS, JSON.stringify(appState.settings));
+        localStorage.setItem(LS_KEYS.DRIVE_FOLDERS, JSON.stringify(appState.driveFolders));
       } catch (e) {
         console.error("Local save error:", e);
       }
@@ -1274,6 +1379,310 @@
     }
 
     // =========================================================================
+    // GOOGLE DRIVE RECEIPT SCANNER, IMAGE COMPRESSOR & UPLOADER (drive.file)
+    // =========================================================================
+    function updateDriveStatusUI() {
+      const hasToken = appState.driveAccessToken && Date.now() < appState.driveTokenExpiresAt;
+      const dot = document.getElementById("drive-status-dot");
+      const label = document.getElementById("drive-status-label");
+      const modalText = document.getElementById("modal-drive-status-text");
+      const modalBtn = document.getElementById("modal-connect-drive-btn");
+      const folderWrap = document.getElementById("modal-drive-folder-link-wrap");
+      const folderLink = document.getElementById("modal-drive-folder-link");
+
+      if (hasToken) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-sky-500";
+        label.textContent = "Drive: Connected";
+        if (modalText) {
+          modalText.innerHTML = `<strong class="text-emerald-700 dark:text-emerald-300">Connected!</strong> Scanned receipts automatically compress &amp; upload to <code class="font-mono">BT-Hustle-Receipts</code>.`;
+        }
+        if (modalBtn) modalBtn.textContent = "Reconnect Drive";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+        label.textContent = "Drive: Ready";
+        if (modalText) {
+          modalText.innerHTML = `Ready — authorizes only files created by this app inside <code class="font-mono">BT-Hustle-Receipts</code>.`;
+        }
+        if (modalBtn) modalBtn.textContent = "Connect Google Drive";
+      }
+
+      if (appState.driveFolders.rootId && folderWrap && folderLink) {
+        folderWrap.classList.remove("hidden");
+        folderLink.href = `https://drive.google.com/drive/folders/${encodeURIComponent(appState.driveFolders.rootId)}`;
+      }
+    }
+
+    function requestGoogleDriveToken() {
+      return new Promise((resolve, reject) => {
+        if (appState.driveAccessToken && Date.now() < appState.driveTokenExpiresAt - 60000) {
+          resolve(appState.driveAccessToken);
+          return;
+        }
+
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          reject(new Error("Google Identity Services script is still loading. Please try again in a moment."));
+          return;
+        }
+
+        const clientId = (appState.settings.googleClientId || DEFAULT_GOOGLE_CLIENT_ID).trim();
+        try {
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: GOOGLE_DRIVE_SCOPE,
+            callback: (resp) => {
+              if (resp && resp.error) {
+                reject(new Error(resp.error_description || resp.error));
+                return;
+              }
+              if (resp && resp.access_token) {
+                appState.driveAccessToken = resp.access_token;
+                const expiresInSec = Number(resp.expires_in) || 3500;
+                appState.driveTokenExpiresAt = Date.now() + expiresInSec * 1000;
+                updateDriveStatusUI();
+                resolve(resp.access_token);
+              } else {
+                reject(new Error("No access token returned from Google."));
+              }
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: appState.driveAccessToken ? "" : "consent" });
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    // Client-side HTML5 Canvas image compressor (max 1400px dimension, 0.75 JPEG quality)
+    function compressReceiptImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read image file."));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image format."));
+          img.onload = () => {
+            const MAX_DIM = 1400;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > MAX_DIM || height > MAX_DIM) {
+              if (width > height) {
+                height = Math.round((height * MAX_DIM) / width);
+                width = MAX_DIM;
+              } else {
+                width = Math.round((width * MAX_DIM) / height);
+                height = MAX_DIM;
+              }
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob(
+              (blob) => {
+                if (!blob) {
+                  reject(new Error("Image compression failed."));
+                  return;
+                }
+                const previewUrl = URL.createObjectURL(blob);
+                const sizeKB = Math.max(1, Math.round(blob.size / 1024));
+                resolve({
+                  blob,
+                  previewUrl,
+                  originalName: file.name || "receipt.jpg",
+                  sizeKB
+                });
+              },
+              "image/jpeg",
+              0.75
+            );
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function driveApiFetch(url, token, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(options.headers || {})
+        }
+      });
+      if (res.status === 401) {
+        // Token expired; clear cache
+        appState.driveAccessToken = null;
+        appState.driveTokenExpiresAt = 0;
+        updateDriveStatusUI();
+      }
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Google Drive API (${res.status}): ${errText.slice(0, 160)}`);
+      }
+      return res.json();
+    }
+
+    async function findOrCreateDriveFolder(token, folderName, parentId = null) {
+      const escapedName = folderName.replace(/'/g, "\\'");
+      let q = `name='${escapedName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+      if (parentId) {
+        q += ` and '${parentId}' in parents`;
+      }
+
+      const searchUrl = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&spaces=drive`;
+      const searchData = await driveApiFetch(searchUrl, token);
+      if (searchData.files && searchData.files.length > 0) {
+        return searchData.files[0].id;
+      }
+
+      const metadata = {
+        name: folderName,
+        mimeType: "application/vnd.google-apps.folder"
+      };
+      if (parentId) {
+        metadata.parents = [parentId];
+      }
+
+      const created = await driveApiFetch("https://www.googleapis.com/drive/v3/files?fields=id,name", token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(metadata)
+      });
+      return created.id;
+    }
+
+    async function ensureReceiptSubfolder(token, ledgerKind) {
+      let rootId = appState.driveFolders.rootId;
+      if (!rootId) {
+        rootId = await findOrCreateDriveFolder(token, "BT-Hustle-Receipts", null);
+        appState.driveFolders.rootId = rootId;
+      }
+
+      const subKey = ledgerKind === "llc" ? "llcId" : "deliveryId";
+      const subName = ledgerKind === "llc" ? "BBT-LLC" : "Food-Delivery";
+      let subId = appState.driveFolders[subKey];
+
+      if (!subId) {
+        subId = await findOrCreateDriveFolder(token, subName, rootId);
+        appState.driveFolders[subKey] = subId;
+      }
+
+      saveLocal();
+      updateDriveStatusUI();
+      return subId;
+    }
+
+    function buildReceiptFileName(ledgerKind, record) {
+      const datePart = record.date || todayISO();
+      const ledgerLabel = ledgerKind === "llc" ? "BBT-LLC" : "Delivery";
+      const safeVendor = (record.vendor || "Receipt")
+        .replace(/[^a-zA-Z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 28) || "Receipt";
+      const amtPart = (Number(record.amount) || 0).toFixed(2);
+      return `${datePart}_${ledgerLabel}_${safeVendor}_${amtPart}.jpg`;
+    }
+
+    async function uploadReceiptBlobToDrive(blob, ledgerKind, record) {
+      const token = await requestGoogleDriveToken();
+      let folderId;
+      try {
+        folderId = await ensureReceiptSubfolder(token, ledgerKind);
+      } catch (folderErr) {
+        // Cached folder might have been deleted in Drive; reset cache and recreate once
+        appState.driveFolders = { rootId: "", deliveryId: "", llcId: "" };
+        folderId = await ensureReceiptSubfolder(token, ledgerKind);
+      }
+
+      const fileName = buildReceiptFileName(ledgerKind, record);
+      const metadata = {
+        name: fileName,
+        mimeType: "image/jpeg",
+        parents: [folderId]
+      };
+
+      const boundary = "bt_hustle_receipt_" + Date.now();
+      const delimiter = `\r\n--${boundary}\r\n`;
+      const closeDelimiter = `\r\n--${boundary}--`;
+
+      const metaPart =
+        delimiter +
+        "Content-Type: application/json; charset=UTF-8\r\n\r\n" +
+        JSON.stringify(metadata) +
+        delimiter +
+        "Content-Type: image/jpeg\r\n\r\n";
+
+      const multipartBody = new Blob([metaPart, blob, closeDelimiter], {
+        type: `multipart/related; boundary=${boundary}`
+      });
+
+      const uploadUrl = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink";
+      const uploaded = await driveApiFetch(uploadUrl, token, {
+        method: "POST",
+        headers: {
+          "Content-Type": `multipart/related; boundary=${boundary}`
+        },
+        body: multipartBody
+      });
+
+      return {
+        receiptUrl: uploaded.webViewLink || `https://drive.google.com/file/d/${uploaded.id}/view`,
+        receiptFileName: uploaded.name || fileName
+      };
+    }
+
+    function clearPendingReceipt(ledgerKind) {
+      const isLLC = ledgerKind === "llc";
+      const key = isLLC ? "pendingLlcReceipt" : "pendingDelReceipt";
+      if (appState[key] && appState[key].previewUrl) {
+        URL.revokeObjectURL(appState[key].previewUrl);
+      }
+      appState[key] = null;
+
+      const prefix = isLLC ? "llc" : "del";
+      document.getElementById(`${prefix}-receipt-input`).value = "";
+      document.getElementById(`${prefix}-receipt-preview-box`).classList.add("hidden");
+      document.getElementById(`${prefix}-receipt-remove-btn`).classList.add("hidden");
+      document.getElementById(`${prefix}-receipt-status`).innerHTML = isLLC
+        ? `Uploads compressed copy to <code class="font-mono text-[11px]">BT-Hustle-Receipts/BBT-LLC</code>`
+        : `Uploads compressed copy to <code class="font-mono text-[11px]">BT-Hustle-Receipts/Food-Delivery</code>`;
+    }
+
+    async function handleReceiptFileSelected(ledgerKind, file) {
+      if (!file) return;
+      const prefix = ledgerKind === "llc" ? "llc" : "del";
+      const statusEl = document.getElementById(`${prefix}-receipt-status`);
+      statusEl.textContent = "Compressing receipt photo...";
+
+      try {
+        const compressed = await compressReceiptImage(file);
+        const key = ledgerKind === "llc" ? "pendingLlcReceipt" : "pendingDelReceipt";
+        if (appState[key] && appState[key].previewUrl) {
+          URL.revokeObjectURL(appState[key].previewUrl);
+        }
+        appState[key] = compressed;
+
+        document.getElementById(`${prefix}-receipt-thumb`).src = compressed.previewUrl;
+        document.getElementById(`${prefix}-receipt-filename`).textContent = `${compressed.originalName} (${compressed.sizeKB} KB JPEG)`;
+        document.getElementById(`${prefix}-receipt-size-note`).textContent = "Compressed & ready — will upload to Google Drive when you save";
+        document.getElementById(`${prefix}-receipt-preview-box`).classList.remove("hidden");
+        document.getElementById(`${prefix}-receipt-remove-btn`).classList.remove("hidden");
+        statusEl.textContent = "Receipt attached!";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Could not process photo.";
+        showToast(err.message || "Failed to compress image.", "error");
+      }
+    }
+
+    // =========================================================================
     // SMART SUGGESTED CATEGORY ENGINE (NEVER AUTO-CHANGES DROPDOWN)
     // =========================================================================
     function findSuggestedCategory(ledgerKind) {
@@ -1295,11 +1704,10 @@
         const pastVendor = (past.vendor || "").trim().toLowerCase();
         const pastDesc = (past.description || "").trim().toLowerCase();
 
-        const vendorMatch = pastVendor.length >= 3 && (vendorVal.includes(pastVendor) || pastVendor.includes(vendorVal) && vendorVal.length >= 3);
+        const vendorMatch = pastVendor.length >= 3 && (vendorVal.includes(pastVendor) || (pastVendor.includes(vendorVal) && vendorVal.length >= 3));
         const descMatch = pastDesc.length >= 4 && descVal.length >= 4 && (descVal.includes(pastDesc) || pastDesc.includes(descVal));
 
         if (vendorMatch || descMatch) {
-          // Ensure option exists in dropdown
           const optionExists = Array.from(selectEl.options).some((o) => o.value === past.category);
           if (optionExists && past.category !== currentCategory) {
             return past.category;
@@ -1309,7 +1717,6 @@
 
       // 2. Check built-in TurboTax Schedule C keyword rules
       const rules = isLLC ? LLC_KEYWORD_RULES : DELIVERY_KEYWORD_RULES;
-      // Prioritize rules matching selected transaction Type first, then any rule
       const sortedRules = [
         ...rules.filter((r) => r.type === typeVal),
         ...rules.filter((r) => r.type !== typeVal)
@@ -1352,14 +1759,12 @@
         selectEl.value = suggested;
         container.innerHTML = "";
 
-        // Trigger side-effects (e.g., Line 9 warning on Delivery or 50% Meals on LLC)
         if (ledgerKind === "llc") {
           handleLlcCategoryChange();
         } else {
           handleDelCategoryChange();
         }
 
-        // Briefly highlight the dropdown
         selectEl.classList.remove("highlight-applied");
         void selectEl.offsetWidth;
         selectEl.classList.add("highlight-applied");
@@ -1512,12 +1917,20 @@
 
       const tbody = document.getElementById("del-ledger-tbody");
       if (filteredTx.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-4 text-center text-slate-400 text-sm">No food delivery entries for this period yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400 text-sm">No food delivery entries for this period yet.</td></tr>`;
       } else {
         tbody.innerHTML = filteredTx
           .map((tx) => {
             const isInc = tx.type === "income";
             const amt = Number(tx.amount) || 0;
+            const receiptCell = tx.receiptUrl
+              ? `<a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 dark:bg-sky-950 dark:text-sky-300 transition" title="${esc(tx.receiptFileName || "Open Drive Receipt")}">
+                   <span>🧾 Receipt</span>
+                 </a>`
+              : `<button type="button" data-del-attach="${esc(tx.id)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-sky-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Scan & Upload Receipt to Drive">
+                   <span>+ Scan</span>
+                 </button>`;
+
             return `
               <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                 <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">${esc(tx.date)}</td>
@@ -1527,6 +1940,7 @@
                 </td>
                 <td class="py-3 px-4 text-xs font-semibold text-slate-600 dark:text-slate-300">${esc(tx.category)}</td>
                 <td class="py-3 px-4 hidden md:table-cell text-xs text-slate-500">${esc(tx.paymentMethod || "")}</td>
+                <td class="py-3 px-4 text-center whitespace-nowrap">${receiptCell}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap font-extrabold ${isInc ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}">
                   ${isInc ? "+" : "-"}${fmtMoney(amt)}
                 </td>
@@ -1595,6 +2009,8 @@
 
     function resetDeliveryForm() {
       document.getElementById("del-tx-edit-id").value = "";
+      document.getElementById("del-tx-existing-receipt-url").value = "";
+      document.getElementById("del-tx-existing-receipt-name").value = "";
       document.getElementById("del-tx-date").value = todayISO();
       document.getElementById("del-tx-type").value = "income";
       document.getElementById("del-tx-amount").value = "";
@@ -1609,6 +2025,7 @@
       document.getElementById("del-also-log-miles").checked = false;
       document.getElementById("del-shift-miles-fields").classList.add("hidden");
       document.getElementById("del-shift-miles").value = "";
+      clearPendingReceipt("delivery");
       handleDelCategoryChange();
     }
 
@@ -1664,7 +2081,7 @@
 
       const tbody = document.getElementById("llc-ledger-tbody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400 text-sm">No BB&amp;T LLC transactions for this period yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 px-4 text-center text-slate-400 text-sm">No BB&amp;T LLC transactions for this period yet.</td></tr>`;
       } else {
         tbody.innerHTML = filtered
           .map((tx) => {
@@ -1672,6 +2089,14 @@
             const amt = Number(tx.amount) || 0;
             const pct = typeof tx.deductiblePct === "number" ? tx.deductiblePct : 100;
             const dedAmt = amt * (pct / 100);
+            const receiptCell = tx.receiptUrl
+              ? `<a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 hover:bg-indigo-200 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 transition" title="${esc(tx.receiptFileName || "Open Drive Receipt")}">
+                   <span>🧾 Receipt</span>
+                 </a>`
+              : `<button type="button" data-llc-attach="${esc(tx.id)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Scan & Upload Receipt to Drive">
+                   <span>+ Scan</span>
+                 </button>`;
+
             return `
               <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                 <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">${esc(tx.date)}</td>
@@ -1684,6 +2109,7 @@
                   <div>${esc(tx.paymentMethod || "")}</div>
                   ${tx.receipt ? `<div class="font-mono text-[11px] text-slate-400">Ref: ${esc(tx.receipt)}</div>` : ""}
                 </td>
+                <td class="py-3 px-4 text-center whitespace-nowrap">${receiptCell}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap font-semibold">${isInc ? "+" : "-"}${fmtMoney(amt)}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap font-extrabold ${isInc ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}">
                   ${isInc ? "+" : "-"}${fmtMoney(dedAmt)}
@@ -1708,6 +2134,8 @@
 
     function resetLlcForm() {
       document.getElementById("llc-tx-edit-id").value = "";
+      document.getElementById("llc-tx-existing-receipt-url").value = "";
+      document.getElementById("llc-tx-existing-receipt-name").value = "";
       document.getElementById("llc-tx-date").value = todayISO();
       document.getElementById("llc-tx-type").value = "income";
       document.getElementById("llc-tx-vendor").value = "";
@@ -1720,6 +2148,7 @@
       document.getElementById("llc-tx-form-title").querySelector("span:last-child").textContent = "Log BB&T LLC Transaction";
       document.getElementById("llc-tx-submit-btn").textContent = "Save LLC Entry";
       document.getElementById("llc-tx-cancel-edit").classList.add("hidden");
+      clearPendingReceipt("llc");
     }
 
     // =========================================================================
@@ -1821,7 +2250,6 @@
       renderLinesTable("sum-del-tbody", delSum);
       renderLinesTable("sum-llc-tbody", llcSum);
 
-      // Vehicle Mileage Summary for Form 4562 / Schedule C Part IV
       const rate = getMileageRate(appState.taxYear);
       const vGrid = document.getElementById("sum-vehicle-grid");
       vGrid.innerHTML = ["Mountaineer", "Highlander"]
@@ -1985,8 +2413,8 @@
     function exportDeliveryCsv() {
       const rows = appState.deliveryTransactions
         .filter((tx) => matchesPeriod(tx.date))
-        .map((tx) => [tx.date, tx.type, tx.vendor, tx.description, tx.category, tx.paymentMethod || "", (Number(tx.amount) || 0).toFixed(2), tx.notes || ""]);
-      const csv = [["Date", "Type", "Platform_Vendor", "Description", "Schedule_C_Category", "Payment_Method", "Amount", "Notes"], ...rows]
+        .map((tx) => [tx.date, tx.type, tx.vendor, tx.description, tx.category, tx.paymentMethod || "", (Number(tx.amount) || 0).toFixed(2), tx.receiptUrl || "", tx.notes || ""]);
+      const csv = [["Date", "Type", "Platform_Vendor", "Description", "Schedule_C_Category", "Payment_Method", "Amount", "Drive_Receipt_URL", "Notes"], ...rows]
         .map((r) => r.map(csvCell).join(","))
         .join("\n");
       downloadBlob(`food_delivery_ledger_${appState.taxYear}_${appState.quarter}.csv`, csv);
@@ -1999,9 +2427,9 @@
         .map((tx) => {
           const amt = Number(tx.amount) || 0;
           const pct = typeof tx.deductiblePct === "number" ? tx.deductiblePct : 100;
-          return [tx.date, tx.type, tx.vendor, tx.description, tx.category, tx.receipt || "", tx.paymentMethod || "", amt.toFixed(2), pct, (amt * (pct / 100)).toFixed(2), tx.notes || ""];
+          return [tx.date, tx.type, tx.vendor, tx.description, tx.category, tx.receipt || "", tx.paymentMethod || "", amt.toFixed(2), pct, (amt * (pct / 100)).toFixed(2), tx.receiptUrl || "", tx.notes || ""];
         });
-      const csv = [["Date", "Type", "Vendor_Client", "Description", "Schedule_C_Category", "Receipt_Invoice", "Payment_Method", "Gross_Amount", "Deductible_Pct", "Deductible_Amount", "Notes"], ...rows]
+      const csv = [["Date", "Type", "Vendor_Client", "Description", "Schedule_C_Category", "Receipt_Invoice", "Payment_Method", "Gross_Amount", "Deductible_Pct", "Deductible_Amount", "Drive_Receipt_URL", "Notes"], ...rows]
         .map((r) => r.map(csvCell).join(","))
         .join("\n");
       downloadBlob(`bbt_llc_ledger_${appState.taxYear}_${appState.quarter}.csv`, csv);
@@ -2066,6 +2494,7 @@
     }
 
     function renderAll() {
+      updateDriveStatusUI();
       if (appState.activeTab === "delivery") renderDeliveryTab();
       else if (appState.activeTab === "llc") renderLlcTab();
       else if (appState.activeTab === "summary") renderSummaryTab();
@@ -2092,8 +2521,28 @@
         renderAll();
       });
 
-      // Header Buttons: Sync Modal, Settings Modal, Dark Mode Toggle
+      // Header Buttons: Google Drive Connect, Sync Modal, Settings Modal, Dark Mode Toggle
+      document.getElementById("header-drive-btn").addEventListener("click", async () => {
+        try {
+          await requestGoogleDriveToken();
+          showToast("Connected to Google Drive (drive.file)!", "success");
+        } catch (err) {
+          showToast(err.message || "Google Drive sign-in cancelled.", "warning");
+        }
+      });
+
+      document.getElementById("modal-connect-drive-btn").addEventListener("click", async () => {
+        try {
+          const token = await requestGoogleDriveToken();
+          await ensureReceiptSubfolder(token, "delivery");
+          showToast("Google Drive connected & BT-Hustle-Receipts folder ready!", "success");
+        } catch (err) {
+          showToast(err.message || "Google Drive connection failed.", "error");
+        }
+      });
+
       document.getElementById("open-sync-modal-btn").addEventListener("click", () => {
+        updateDriveStatusUI();
         document.getElementById("sync-modal").classList.remove("hidden");
       });
       document.getElementById("close-sync-modal-btn").addEventListener("click", () => {
@@ -2106,6 +2555,7 @@
         document.getElementById("set-rate-2027").value = appState.settings.rate2027;
         document.getElementById("set-gas-area").value = appState.settings.gasArea;
         document.getElementById("set-tank-gallons").value = appState.settings.tankGallons;
+        document.getElementById("set-google-client-id").value = appState.settings.googleClientId || DEFAULT_GOOGLE_CLIENT_ID;
         document.getElementById("settings-modal").classList.remove("hidden");
       });
       document.getElementById("close-settings-modal-btn").addEventListener("click", () => {
@@ -2125,11 +2575,69 @@
         appState.settings.rate2027 = parseFloat(document.getElementById("set-rate-2027").value) || 0.725;
         appState.settings.gasArea = document.getElementById("set-gas-area").value.trim() || "Raleigh, NC";
         appState.settings.tankGallons = parseInt(document.getElementById("set-tank-gallons").value, 10) || 15;
+        appState.settings.googleClientId = document.getElementById("set-google-client-id").value.trim() || DEFAULT_GOOGLE_CLIENT_ID;
         saveLocal();
         document.getElementById("settings-modal").classList.add("hidden");
         updateMileagePreview();
         renderAll();
         showToast("Settings saved!", "success");
+      });
+
+      // Receipt Input Listeners (Delivery & BB&T LLC)
+      document.getElementById("del-receipt-input").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleReceiptFileSelected("delivery", e.target.files[0]);
+        }
+      });
+      document.getElementById("del-receipt-remove-btn").addEventListener("click", () => {
+        document.getElementById("del-tx-existing-receipt-url").value = "";
+        document.getElementById("del-tx-existing-receipt-name").value = "";
+        clearPendingReceipt("delivery");
+      });
+
+      document.getElementById("llc-receipt-input").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleReceiptFileSelected("llc", e.target.files[0]);
+        }
+      });
+      document.getElementById("llc-receipt-remove-btn").addEventListener("click", () => {
+        document.getElementById("llc-tx-existing-receipt-url").value = "";
+        document.getElementById("llc-tx-existing-receipt-name").value = "";
+        clearPendingReceipt("llc");
+      });
+
+      // Quick-Attach Receipt Input for Existing Ledger Rows
+      document.getElementById("row-quick-receipt-input").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        const target = appState.rowAttachTarget;
+        e.target.value = "";
+        if (!file || !target) return;
+
+        const isLLC = target.ledger === "llc";
+        const list = isLLC ? appState.llcTransactions : appState.deliveryTransactions;
+        const record = list.find((item) => item.id === target.id);
+        if (!record) return;
+
+        showToast("Compressing & uploading receipt to Google Drive...", "info");
+        try {
+          const compressed = await compressReceiptImage(file);
+          const uploaded = await uploadReceiptBlobToDrive(compressed.blob, target.ledger, record);
+          URL.revokeObjectURL(compressed.previewUrl);
+
+          record.receiptUrl = uploaded.receiptUrl;
+          record.receiptFileName = uploaded.receiptFileName;
+          record.updatedAt = new Date().toISOString();
+
+          saveLocal();
+          await cloudSave(isLLC ? "bbt_llc_transactions" : "delivery_transactions", record);
+          renderAll();
+          showToast(`Receipt uploaded to BT-Hustle-Receipts/${isLLC ? "BBT-LLC" : "Food-Delivery"}!`, "success");
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || "Google Drive upload failed.", "error");
+        } finally {
+          appState.rowAttachTarget = null;
+        }
       });
 
       // Food Delivery Form Listeners + Suggested Category Badge Trigger
@@ -2145,52 +2653,77 @@
 
       document.getElementById("del-tx-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const editId = document.getElementById("del-tx-edit-id").value;
-        const record = {
-          id: editId || uid("del"),
-          date: document.getElementById("del-tx-date").value,
-          type: document.getElementById("del-tx-type").value,
-          vendor: document.getElementById("del-tx-vendor").value.trim(),
-          description: document.getElementById("del-tx-desc").value.trim(),
-          category: document.getElementById("del-tx-category").value,
-          amount: parseFloat(document.getElementById("del-tx-amount").value) || 0,
-          paymentMethod: document.getElementById("del-tx-payment").value,
-          notes: document.getElementById("del-tx-notes").value.trim(),
-          updatedAt: new Date().toISOString()
-        };
+        const submitBtn = document.getElementById("del-tx-submit-btn");
+        const origBtnText = submitBtn.textContent;
+        submitBtn.disabled = true;
 
-        if (editId) {
-          const idx = appState.deliveryTransactions.findIndex((t) => t.id === editId);
-          if (idx !== -1) appState.deliveryTransactions[idx] = record;
-        } else {
-          appState.deliveryTransactions.push(record);
-        }
+        try {
+          const editId = document.getElementById("del-tx-edit-id").value;
+          const record = {
+            id: editId || uid("del"),
+            date: document.getElementById("del-tx-date").value,
+            type: document.getElementById("del-tx-type").value,
+            vendor: document.getElementById("del-tx-vendor").value.trim(),
+            description: document.getElementById("del-tx-desc").value.trim(),
+            category: document.getElementById("del-tx-category").value,
+            amount: parseFloat(document.getElementById("del-tx-amount").value) || 0,
+            paymentMethod: document.getElementById("del-tx-payment").value,
+            notes: document.getElementById("del-tx-notes").value.trim(),
+            receiptUrl: document.getElementById("del-tx-existing-receipt-url").value || "",
+            receiptFileName: document.getElementById("del-tx-existing-receipt-name").value || "",
+            updatedAt: new Date().toISOString()
+          };
 
-        // Optional linked shift mileage
-        if (!editId && document.getElementById("del-also-log-miles").checked) {
-          const shiftMi = parseFloat(document.getElementById("del-shift-miles").value) || 0;
-          if (shiftMi > 0) {
-            const mileRec = {
-              id: uid("mile"),
-              date: record.date,
-              vehicle: document.getElementById("del-shift-vehicle").value,
-              purpose: "business",
-              miles: Number(shiftMi.toFixed(1)),
-              odoStart: 0,
-              odoEnd: 0,
-              notes: `${record.vendor} — ${record.description}`,
-              updatedAt: new Date().toISOString()
-            };
-            appState.deliveryMileage.push(mileRec);
-            await cloudSave("delivery_mileage", mileRec);
+          // Upload scanned receipt to Google Drive if attached
+          if (appState.pendingDelReceipt && appState.pendingDelReceipt.blob) {
+            submitBtn.textContent = "Uploading Receipt to Drive...";
+            try {
+              const driveRes = await uploadReceiptBlobToDrive(appState.pendingDelReceipt.blob, "delivery", record);
+              record.receiptUrl = driveRes.receiptUrl;
+              record.receiptFileName = driveRes.receiptFileName;
+              showToast("Receipt uploaded to BT-Hustle-Receipts/Food-Delivery!", "success");
+            } catch (driveErr) {
+              console.error(driveErr);
+              showToast(`Entry saved, but Drive upload failed: ${driveErr.message}`, "warning");
+            }
           }
-        }
 
-        saveLocal();
-        await cloudSave("delivery_transactions", record);
-        resetDeliveryForm();
-        renderDeliveryTab();
-        showToast(editId ? "Delivery entry updated!" : "Delivery entry saved!", "success");
+          if (editId) {
+            const idx = appState.deliveryTransactions.findIndex((t) => t.id === editId);
+            if (idx !== -1) appState.deliveryTransactions[idx] = record;
+          } else {
+            appState.deliveryTransactions.push(record);
+          }
+
+          // Optional linked shift mileage
+          if (!editId && document.getElementById("del-also-log-miles").checked) {
+            const shiftMi = parseFloat(document.getElementById("del-shift-miles").value) || 0;
+            if (shiftMi > 0) {
+              const mileRec = {
+                id: uid("mile"),
+                date: record.date,
+                vehicle: document.getElementById("del-shift-vehicle").value,
+                purpose: "business",
+                miles: Number(shiftMi.toFixed(1)),
+                odoStart: 0,
+                odoEnd: 0,
+                notes: `${record.vendor} — ${record.description}`,
+                updatedAt: new Date().toISOString()
+              };
+              appState.deliveryMileage.push(mileRec);
+              await cloudSave("delivery_mileage", mileRec);
+            }
+          }
+
+          saveLocal();
+          await cloudSave("delivery_transactions", record);
+          resetDeliveryForm();
+          renderDeliveryTab();
+          showToast(editId ? "Delivery entry updated!" : "Delivery entry saved!", "success");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origBtnText === "Uploading Receipt to Drive..." ? "Save Delivery Entry" : document.getElementById("del-tx-submit-btn").textContent;
+        }
       });
 
       // Food Delivery Table Actions & Filters
@@ -2199,12 +2732,22 @@
       document.getElementById("export-del-csv-btn").addEventListener("click", exportDeliveryCsv);
 
       document.getElementById("del-ledger-tbody").addEventListener("click", async (e) => {
+        const attachBtn = e.target.closest("[data-del-attach]");
+        if (attachBtn) {
+          appState.rowAttachTarget = { ledger: "delivery", id: attachBtn.getAttribute("data-del-attach") };
+          document.getElementById("row-quick-receipt-input").click();
+          return;
+        }
+
         const editBtn = e.target.closest("[data-del-edit]");
         if (editBtn) {
           const id = editBtn.getAttribute("data-del-edit");
           const tx = appState.deliveryTransactions.find((t) => t.id === id);
           if (!tx) return;
+          clearPendingReceipt("delivery");
           document.getElementById("del-tx-edit-id").value = tx.id;
+          document.getElementById("del-tx-existing-receipt-url").value = tx.receiptUrl || "";
+          document.getElementById("del-tx-existing-receipt-name").value = tx.receiptFileName || "";
           document.getElementById("del-tx-date").value = tx.date;
           document.getElementById("del-tx-type").value = tx.type;
           document.getElementById("del-tx-vendor").value = tx.vendor;
@@ -2213,6 +2756,10 @@
           document.getElementById("del-tx-amount").value = tx.amount;
           document.getElementById("del-tx-payment").value = tx.paymentMethod || "DasherDirect / Branch";
           document.getElementById("del-tx-notes").value = tx.notes || "";
+          if (tx.receiptUrl) {
+            document.getElementById("del-receipt-status").innerHTML = `Attached: <a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-sky-600">${esc(tx.receiptFileName || "Drive Receipt")}</a> (scan new photo to replace)`;
+            document.getElementById("del-receipt-remove-btn").classList.remove("hidden");
+          }
           document.getElementById("del-tx-form-title").querySelector("span:last-child").textContent = "Edit Delivery Entry";
           document.getElementById("del-tx-submit-btn").textContent = "Update Entry";
           document.getElementById("del-tx-cancel-edit").classList.remove("hidden");
@@ -2345,34 +2892,58 @@
 
       document.getElementById("llc-tx-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const editId = document.getElementById("llc-tx-edit-id").value;
-        const record = {
-          id: editId || uid("llc"),
-          date: document.getElementById("llc-tx-date").value,
-          type: document.getElementById("llc-tx-type").value,
-          vendor: document.getElementById("llc-tx-vendor").value.trim(),
-          description: document.getElementById("llc-tx-desc").value.trim(),
-          category: document.getElementById("llc-tx-category").value,
-          amount: parseFloat(document.getElementById("llc-tx-amount").value) || 0,
-          deductiblePct: Math.min(100, Math.max(0, parseFloat(document.getElementById("llc-tx-ded-pct").value) ?? 100)),
-          receipt: document.getElementById("llc-tx-receipt").value.trim(),
-          paymentMethod: document.getElementById("llc-tx-payment").value,
-          notes: document.getElementById("llc-tx-notes").value.trim(),
-          updatedAt: new Date().toISOString()
-        };
+        const submitBtn = document.getElementById("llc-tx-submit-btn");
+        submitBtn.disabled = true;
 
-        if (editId) {
-          const idx = appState.llcTransactions.findIndex((t) => t.id === editId);
-          if (idx !== -1) appState.llcTransactions[idx] = record;
-        } else {
-          appState.llcTransactions.push(record);
+        try {
+          const editId = document.getElementById("llc-tx-edit-id").value;
+          const record = {
+            id: editId || uid("llc"),
+            date: document.getElementById("llc-tx-date").value,
+            type: document.getElementById("llc-tx-type").value,
+            vendor: document.getElementById("llc-tx-vendor").value.trim(),
+            description: document.getElementById("llc-tx-desc").value.trim(),
+            category: document.getElementById("llc-tx-category").value,
+            amount: parseFloat(document.getElementById("llc-tx-amount").value) || 0,
+            deductiblePct: Math.min(100, Math.max(0, parseFloat(document.getElementById("llc-tx-ded-pct").value) ?? 100)),
+            receipt: document.getElementById("llc-tx-receipt").value.trim(),
+            paymentMethod: document.getElementById("llc-tx-payment").value,
+            notes: document.getElementById("llc-tx-notes").value.trim(),
+            receiptUrl: document.getElementById("llc-tx-existing-receipt-url").value || "",
+            receiptFileName: document.getElementById("llc-tx-existing-receipt-name").value || "",
+            updatedAt: new Date().toISOString()
+          };
+
+          // Upload scanned receipt to Google Drive if attached
+          if (appState.pendingLlcReceipt && appState.pendingLlcReceipt.blob) {
+            submitBtn.textContent = "Uploading Receipt to Drive...";
+            try {
+              const driveRes = await uploadReceiptBlobToDrive(appState.pendingLlcReceipt.blob, "llc", record);
+              record.receiptUrl = driveRes.receiptUrl;
+              record.receiptFileName = driveRes.receiptFileName;
+              showToast("Receipt uploaded to BT-Hustle-Receipts/BBT-LLC!", "success");
+            } catch (driveErr) {
+              console.error(driveErr);
+              showToast(`Entry saved, but Drive upload failed: ${driveErr.message}`, "warning");
+            }
+          }
+
+          if (editId) {
+            const idx = appState.llcTransactions.findIndex((t) => t.id === editId);
+            if (idx !== -1) appState.llcTransactions[idx] = record;
+          } else {
+            appState.llcTransactions.push(record);
+          }
+
+          saveLocal();
+          await cloudSave("bbt_llc_transactions", record);
+          resetLlcForm();
+          renderLlcTab();
+          showToast(editId ? "BB&T LLC entry updated!" : "BB&T LLC entry saved!", "success");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = document.getElementById("llc-tx-edit-id").value ? "Update LLC Entry" : "Save LLC Entry";
         }
-
-        saveLocal();
-        await cloudSave("bbt_llc_transactions", record);
-        resetLlcForm();
-        renderLlcTab();
-        showToast(editId ? "BB&T LLC entry updated!" : "BB&T LLC entry saved!", "success");
       });
 
       document.getElementById("llc-search-input").addEventListener("input", renderLlcTab);
@@ -2380,12 +2951,22 @@
       document.getElementById("export-llc-csv-btn").addEventListener("click", exportLlcCsv);
 
       document.getElementById("llc-ledger-tbody").addEventListener("click", async (e) => {
+        const attachBtn = e.target.closest("[data-llc-attach]");
+        if (attachBtn) {
+          appState.rowAttachTarget = { ledger: "llc", id: attachBtn.getAttribute("data-llc-attach") };
+          document.getElementById("row-quick-receipt-input").click();
+          return;
+        }
+
         const editBtn = e.target.closest("[data-llc-edit]");
         if (editBtn) {
           const id = editBtn.getAttribute("data-llc-edit");
           const tx = appState.llcTransactions.find((t) => t.id === id);
           if (!tx) return;
+          clearPendingReceipt("llc");
           document.getElementById("llc-tx-edit-id").value = tx.id;
+          document.getElementById("llc-tx-existing-receipt-url").value = tx.receiptUrl || "";
+          document.getElementById("llc-tx-existing-receipt-name").value = tx.receiptFileName || "";
           document.getElementById("llc-tx-date").value = tx.date;
           document.getElementById("llc-tx-type").value = tx.type;
           document.getElementById("llc-tx-vendor").value = tx.vendor;
@@ -2396,6 +2977,10 @@
           document.getElementById("llc-tx-receipt").value = tx.receipt || "";
           document.getElementById("llc-tx-payment").value = tx.paymentMethod || "BB&T Business Checking";
           document.getElementById("llc-tx-notes").value = tx.notes || "";
+          if (tx.receiptUrl) {
+            document.getElementById("llc-receipt-status").innerHTML = `Attached: <a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-indigo-600">${esc(tx.receiptFileName || "Drive Receipt")}</a> (scan new photo to replace)`;
+            document.getElementById("llc-receipt-remove-btn").classList.remove("hidden");
+          }
           document.getElementById("llc-tx-form-title").querySelector("span:last-child").textContent = "Edit BB&T LLC Entry";
           document.getElementById("llc-tx-submit-btn").textContent = "Update LLC Entry";
           document.getElementById("llc-tx-cancel-edit").classList.remove("hidden");
