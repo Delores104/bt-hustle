@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hustle &amp; LLC Tax Ledger — Schedule C &amp; Mileage Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Hustle &amp; LLC Tax Ledger
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Schedule C Ledgers &bull; TurboTax Ready &bull; Dual-Vehicle Mileage
+            </p>
+          </div>
+        </div>
+
+        <!-- Global Controls: Tax Year, Cloud Sync Status, Theme Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <!-- Global Tax Year Selector -->
+          <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-2.5 py-1.5 border border-slate-200 dark:border-slate-700">
+            <label for="global-year-select" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1.5">Year:</label>
+            <select id="global-year-select" class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2027">2027</option>
+              <option value="ALL">All Years</option>
+            </select>
+          </div>
+
+          <!-- Global Quarter Selector -->
+          <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-2.5 py-1.5 border border-slate-200 dark:border-slate-700">
+            <label for="global-quarter-select" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1.5">Quarter:</label>
+            <select id="global-quarter-select" class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+              <option value="ALL">All Quarters</option>
+              <option value="Q1">Q1 (Jan–Mar)</option>
+              <option value="Q2">Q2 (Apr–Jun)</option>
+              <option value="Q3">Q3 (Jul–Sep)</option>
+              <option value="Q4">Q4 (Oct–Dec)</option>
+            </select>
+          </div>
+
+          <!-- Cloud Sync Status Pill Button -->
+          <button id="open-sync-modal-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition shadow-sm bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80">
+            <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span id="sync-status-label">Local Offline Mode</span>
+          </button>
+
+          <!-- Tax & Vehicle Settings Button -->
+          <button id="open-settings-modal-btn" type="button" title="Tax Rates & Vehicles" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+
+          <!-- Dark/Light Theme Toggle -->
+          <button id="theme-toggle-btn" type="button" title="Toggle Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="theme-icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Navigation Entity Switcher Tabs -->
+      <nav class="flex gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar" aria-label="Primary Tabs">
+        <button data-tab="delivery" class="nav-tab active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span>Food Delivery Ledger</span>
+          <span class="text-xs opacity-75 hidden sm:inline">(Brandoe)</span>
+        </button>
+        <button data-tab="llc" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          <span>BB&amp;T LLC Ledger</span>
+          <span class="text-xs opacity-75 hidden sm:inline">(Terrilyn)</span>
+        </button>
+        <button data-tab="gas" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>Gas Finder</span>
+        </button>
+        <button data-tab="summary" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>TurboTax &amp; Quarterly Summary</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ===================================================================== -->
+    <!-- VIEW 1 & 2: LEDGER VIEW (FOOD DELIVERY & MILEAGE OR BB&T LLC)         -->
+    <!-- ===================================================================== -->
+    <section id="view-ledger" class="space-y-6">
+      <!-- Entity Header Banner -->
+      <div id="ledger-banner" class="rounded-2xl p-5 sm:p-6 text-white shadow-md bg-gradient-to-r from-emerald-600 to-teal-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="ledger-badge" class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider rounded-full bg-white/20">Schedule C Entity #1</span>
+            <span id="ledger-owner-tag" class="text-xs font-medium text-white/90">Owner: Brandoe</span>
+          </div>
+          <h2 id="ledger-title" class="text-2xl sm:text-3xl font-extrabold mt-1">Food Delivery &amp; Mileage Ledger</h2>
+          <p id="ledger-subtitle" class="text-sm text-white/90 mt-0.5">DoorDash, Walmart Spark, Instacart Payouts, Expenses &amp; Vehicle Mileage in One Place</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="quick-add-income-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-sm shadow hover:bg-slate-100 transition flex items-center gap-1.5">
+            <span>+ Log Payout / Income</span>
+          </button>
+          <button id="quick-add-expense-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900/30 hover:bg-slate-900/45 text-white border border-white/30 font-bold text-sm shadow transition flex items-center gap-1.5">
+            <span>+ Log Expense</span>
+          </button>
+          <button id="quick-add-miles-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow transition flex items-center gap-1.5">
+            <span>+ Log Miles</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gross Income</p>
+          <p id="kpi-gross-income" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">$0.00</p>
+          <p class="text-xs text-slate-400 mt-1">Schedule C Line 1</p>
+        </div>
+
+        <div id="kpi-cogs-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm hidden">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cost of Goods Sold</p>
+          <p id="kpi-cogs" class="text-2xl font-extrabold text-orange-600 dark:text-orange-400 mt-1">$0.00</p>
+          <p class="text-xs text-slate-400 mt-1">Schedule C Part III (Line 4)</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Deductible Expenses</p>
+          <p id="kpi-expenses" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">$0.00</p>
+          <p class="text-xs text-slate-400 mt-1">Lines 8–27a (Direct Costs)</p>
+        </div>
+
+        <div id="kpi-mileage-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mileage Deduction</p>
+          <p id="kpi-mileage-deduction" class="text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-1">$0.00</p>
+          <p id="kpi-mileage-miles" class="text-xs text-slate-400 mt-1">0.0 delivery mi</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Est. Net Profit</p>
+          <p id="kpi-net-profit" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">$0.00</p>
+          <p class="text-xs text-slate-400 mt-1">Schedule C Line 31</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Est. Tax Set-Aside</p>
+          <p id="kpi-tax-setaside" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">$0.00</p>
+          <p id="kpi-tax-rate-label" class="text-xs text-slate-400 mt-1">At 25% of Net Profit</p>
+        </div>
+      </div>
+
+      <!-- Unified Entry Workspace: Transaction Entry + Vehicle Mileage Entry (Side-by-Side on Delivery Tab) -->
+      <div id="entry-workspace-grid" class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- LEFT / FULL: Add / Edit Transaction Card -->
+        <div id="tx-entry-card" class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="tx-form-heading" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Log Payout or Expense</span>
+            </h3>
+            <button id="tx-cancel-edit-btn" type="button" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 transition">
+              Cancel Edit
+            </button>
+          </div>
+
+          <form id="transaction-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+            <input type="hidden" id="tx-edit-id" value="" />
+
+            <!-- Date -->
+            <div class="lg:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Date *</label>
+              <input type="date" id="tx-date" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <!-- Type -->
+            <div class="lg:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Type *</label>
+              <select id="tx-type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="income">Income (+)</option>
+                <option value="expense">Expense (-)</option>
+              </select>
+            </div>
+
+            <!-- TurboTax Schedule C Category -->
+            <div class="lg:col-span-6">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">TurboTax Schedule C Category *</label>
+              <select id="tx-category" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+            </div>
+
+            <!-- Vendor / Platform / Description -->
+            <div class="sm:col-span-2 lg:col-span-7">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Platform / Vendor / Description *</label>
+              <input type="text" id="tx-description" list="tx-vendor-presets" required placeholder="e.g., DoorDash Shift Payout, Insulated Bag..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              <datalist id="tx-vendor-presets"></datalist>
+            </div>
+
+            <!-- Gross Amount -->
+            <div class="lg:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Amount ($) *</label>
+              <input type="number" id="tx-amount" step="0.01" min="0" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <!-- Deductible % -->
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Ded. %</label>
+              <div class="relative">
+                <input type="number" id="tx-deductible-pct" min="0" max="100" step="1" value="100" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                <span class="absolute right-2.5 top-2 text-xs text-slate-400 font-semibold">%</span>
+              </div>
+            </div>
+
+            <!-- Actual Vehicle Expense Double-Dip Warning -->
+            <div id="vehicle-expense-warning" class="hidden sm:col-span-2 lg:col-span-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+              <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <div>
+                <strong>IRS Double-Dip Reminder:</strong> Since you claim the <strong>Standard Mileage Rate</strong> ($0.725/mi in 2026) in your Mileage Log, TurboTax will not let you also deduct actual fuel, oil changes, repairs, or auto insurance. Log actual costs here only to compare methods at year-end.
+              </div>
+            </div>
+
+            <!-- Payment Method / Account -->
+            <div class="lg:col-span-4">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Account / Method</label>
+              <select id="tx-account" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="DasherDirect / Branch">DasherDirect / Branch</option>
+                <option value="Business Checking">Business Checking</option>
+                <option value="Business Credit Card">Business Credit Card</option>
+                <option value="Personal Checking">Personal Checking</option>
+                <option value="Personal Credit Card">Personal Credit Card</option>
+                <option value="PayPal / Venmo / Stripe">PayPal / Venmo / Stripe</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+
+            <!-- Receipt / Invoice # -->
+            <div class="lg:col-span-4">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Receipt / Ref #</label>
+              <input type="text" id="tx-receipt" placeholder="Optional ref #" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <!-- Tax Impact Preview -->
+            <div class="lg:col-span-4">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tax Impact ($)</label>
+              <div id="tx-calculated-preview" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/70 px-3 py-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+                $0.00
+              </div>
+            </div>
+
+            <!-- Optional Quick-Add Shift Mileage (Shown only on Food Delivery Tab when adding a new entry) -->
+            <div id="quick-shift-miles-box" class="sm:col-span-2 lg:col-span-12 rounded-xl border border-sky-200 dark:border-sky-900/70 bg-sky-50/70 dark:bg-sky-950/30 p-3 space-y-2.5">
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="tx-also-log-miles" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500" />
+                <span class="text-xs font-bold text-sky-900 dark:text-sky-200">Also log shift mileage with this entry? (One-click payout + miles)</span>
+              </label>
+              <div id="tx-shift-miles-fields" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Vehicle</label>
+                  <select id="tx-shift-vehicle" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Delivery Miles</label>
+                  <input type="number" id="tx-shift-miles" step="0.1" min="0" placeholder="e.g., 34.2" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Route / Zone Note</label>
+                  <input type="text" id="tx-shift-route" placeholder="e.g., Dinner shift Raleigh" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Notes + Submit Button -->
+            <div class="sm:col-span-2 lg:col-span-8">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tax Notes / Detail</label>
+              <input type="text" id="tx-notes" placeholder="Optional note for TurboTax audit trail..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4 flex items-end">
+              <button type="submit" id="tx-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                Save Entry
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- RIGHT: Dedicated Vehicle & Mileage Entry Card (Shown on Food Delivery Tab Only) -->
+        <div id="mileage-entry-card" class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 id="mileage-form-heading" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                <span>Log Vehicle Miles</span>
+              </h3>
+              <div class="flex items-center gap-1.5">
+                <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+                  <button type="button" id="mode-direct-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
+                    Direct Miles
+                  </button>
+                  <button type="button" id="mode-odometer-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-400 transition">
+                    Odometer
+                  </button>
+                </div>
+                <button id="mileage-cancel-edit-btn" type="button" class="hidden text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <form id="mileage-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <input type="hidden" id="mile-edit-id" value="" />
+
+              <!-- Date -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trip Date *</label>
+                <input type="date" id="mile-date" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+
+              <!-- Vehicle Selector -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vehicle *</label>
+                <select id="mile-vehicle" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+              </div>
+
+              <!-- Trip Purpose Toggle: Food Delivery vs Personal Only -->
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trip Purpose (IRS Vehicle Split) *</label>
+                <div class="grid grid-cols-2 gap-2" id="trip-purpose-group">
+                  <button type="button" data-purpose="delivery" class="purpose-btn py-2 px-3 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-600 text-white shadow-sm transition">
+                    Food Delivery (Business)
+                  </button>
+                  <button type="button" data-purpose="personal" class="purpose-btn py-2 px-3 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+                    Personal / Commuting
+                  </button>
+                </div>
+                <input type="hidden" id="mile-purpose" value="delivery" />
+              </div>
+
+              <!-- Direct Miles Input -->
+              <div id="direct-miles-wrapper" class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trip Miles *</label>
+                <input type="number" id="mile-direct-input" step="0.1" min="0" placeholder="e.g., 42.5" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+
+              <!-- Odometer Start / End Inputs -->
+              <div id="odometer-miles-wrapper" class="hidden sm:col-span-2 grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Odometer Start</label>
+                  <input type="number" id="mile-odo-start" step="0.1" min="0" placeholder="Start" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Odometer End</label>
+                  <input type="number" id="mile-odo-end" step="0.1" min="0" placeholder="End" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- Route / Business Purpose -->
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Route / Shift Notes (IRS Audit Log) *</label>
+                <input type="text" id="mile-notes" required placeholder="e.g., DoorDash lunch & dinner zone, or personal errands" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+
+              <!-- Live Preview + Save Button -->
+              <div class="flex flex-col justify-end">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Calculated Deduction</label>
+                <div id="mile-preview-box" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/70 px-3 py-2 text-xs sm:text-sm font-extrabold text-sky-700 dark:text-sky-300">
+                  0.0 mi &bull; $0.00
+                </div>
+              </div>
+
+              <div class="flex items-end">
+                <button type="submit" id="mile-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition">
+                  Save Mileage
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vehicle Summary Strip (Mountaineer & Highlander — Shown on Food Delivery Tab Only) -->
+      <div id="delivery-vehicle-strip" class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            Vehicle Mileage Breakdown (Mountaineer &amp; Highlander)
+          </h3>
+          <span id="delivery-active-rate-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300">
+            IRS Rate: $0.725 / mi
+          </span>
+        </div>
+        <div id="vehicle-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Ledger Filters & Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 pt-4 pb-2 flex items-center justify-between">
+          <h3 id="tx-table-title" class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            Food Delivery Transactions Ledger
+          </h3>
+          <button id="export-current-ledger-csv-btn" type="button" class="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export Ledger CSV</span>
+          </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="px-4 pb-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
+          <input type="text" id="ledger-search" placeholder="Search vendor, receipt, notes..." class="w-full sm:w-64 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+
+          <select id="ledger-filter-type" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium">
+            <option value="ALL">All Types</option>
+            <option value="income">Income Only</option>
+            <option value="expense">Expenses Only</option>
+          </select>
+
+          <select id="ledger-filter-category" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium max-w-[240px]">
+            <option value="ALL">All Schedule C Categories</option>
+          </select>
+        </div>
+
+        <!-- Responsive Transactions Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Description / Vendor</th>
+                <th class="py-3 px-4">Schedule C Category</th>
+                <th class="py-3 px-4 hidden md:table-cell">Account / Ref</th>
+                <th class="py-3 px-4 text-right">Gross</th>
+                <th class="py-3 px-4 text-right">Deductible</th>
+                <th class="py-3 px-4 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Integrated Vehicle Mileage Log Table (Shown on Food Delivery Tab Only) -->
+      <div id="delivery-mileage-table-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 mr-2">
+              Vehicle Mileage Log
+            </h3>
+            <select id="mile-filter-vehicle" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-medium">
+              <option value="ALL">All Vehicles</option>
+            </select>
+            <select id="mile-filter-purpose" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-medium">
+              <option value="ALL">All Trip Types</option>
+              <option value="delivery">Food Delivery (Business)</option>
+              <option value="personal">Personal</option>
+            </select>
+          </div>
+          <button id="export-mileage-csv-btn" type="button" class="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export Mileage CSV</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Vehicle</th>
+                <th class="py-3 px-4">Trip Type</th>
+                <th class="py-3 px-4">Route / Shift Notes</th>
+                <th class="py-3 px-4 hidden md:table-cell">Odometer</th>
+                <th class="py-3 px-4 text-right">Miles</th>
+                <th class="py-3 px-4 text-right">Est. Deduction</th>
+                <th class="py-3 px-4 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mileage-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: TURBOTAX & QUARTERLY TAX SUMMARY                              -->
+    <!-- ===================================================================== -->
+    <section id="view-summary" class="hidden space-y-6">
+      <!-- Summary Header & Export Controls -->
+      <div class="rounded-2xl p-5 sm:p-6 text-white shadow-md bg-gradient-to-r from-slate-800 to-slate-900 dark:from-slate-800 dark:to-slate-950 border border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">Tax Filing &amp; Estimated Taxes</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">TurboTax Schedule C &amp; Quarterly Summary</h2>
+          <p class="text-sm text-slate-300 mt-0.5">Line-by-line Schedule C totals for both hustles plus IRS Part IV vehicle mileage breakdown</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="export-turbotax-csv-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm shadow transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export TurboTax Summary CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Combined Household Self-Employment Snapshot -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Combined Gross Revenue</p>
+          <p id="sum-combined-gross" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">$0.00</p>
+          <p class="text-xs text-slate-400 mt-1">Delivery + BB&amp;T LLC</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Combined Deductions &amp; COGS</p>
+          <p id="sum-combined-deductions" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">$0.00</p>
+          <p class="text-xs text-slate-400 mt-1">Expenses + COGS + Mileage</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Combined Schedule C Net Profit</p>
+          <p id="sum-combined-net" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">$0.00</p>
+          <p class="text-xs text-slate-400 mt-1">Subject to SE &amp; Income Tax</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Est. Quarterly / Annual Tax</p>
+          <p id="sum-combined-tax" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">$0.00</p>
+          <p id="sum-tax-note" class="text-xs text-slate-400 mt-1">Based on configured %</p>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Schedule C Line-Item Breakdowns -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Schedule C #1: Food Delivery Hustle -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-4 bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-200 dark:border-emerald-900 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Schedule C #1 (Brandoe)</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Food Delivery Hustle</h3>
+            </div>
+            <button type="button" id="export-delivery-tt-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">
+              Export CSV
+            </button>
+          </div>
+          <div id="schedule-c-delivery-body" class="p-4 divide-y divide-slate-100 dark:divide-slate-800 text-sm"></div>
+        </div>
+
+        <!-- Schedule C #2: BB&T LLC -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-4 bg-indigo-50 dark:bg-indigo-950/40 border-b border-indigo-200 dark:border-indigo-900 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">Schedule C #2 (Terrilyn)</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">BB&amp;T LLC</h3>
+            </div>
+            <button type="button" id="export-llc-tt-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition">
+              Export CSV
+            </button>
+          </div>
+          <div id="schedule-c-llc-body" class="p-4 divide-y divide-slate-100 dark:divide-slate-800 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- TurboTax Schedule C Part IV — Vehicle Information Summary -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 bg-sky-50 dark:bg-sky-950/40 border-b border-sky-200 dark:border-sky-900 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">TurboTax Vehicle Section (Schedule C #1 — Food Delivery Part IV)</span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Annual Vehicle Mileage Split (Mountaineer &amp; Highlander)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enter these exact totals into TurboTax when asked for Total Miles driven and Business Miles for your delivery hustle.</p>
+          </div>
+          <button type="button" id="export-summary-mileage-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition">
+            Export Mileage CSV
+          </button>
+        </div>
+        <div id="turbotax-vehicle-summary" class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Full Data Backup & Restore Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-bold text-slate-900 dark:text-white">Full JSON Data Backup &amp; Restore</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Download a complete snapshot of both ledgers, mileage logs, and settings, or restore from a backup file.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="export-json-backup-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold transition">
+            Download JSON Backup
+          </button>
+          <label class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold cursor-pointer transition">
+            <span>Restore JSON</span>
+            <input type="file" id="import-json-backup-input" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: GAS FINDER (STATION APP & REWARDS PRICE COMPARISON)           -->
+    <!-- ===================================================================== -->
+    <section id="view-gas" class="hidden space-y-6">
+      <!-- Winner / Best Net Gas Price Hero Banner -->
+      <div class="rounded-2xl p-5 sm:p-6 text-white shadow-md bg-gradient-to-r from-rose-600 via-orange-600 to-amber-600 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider rounded-full bg-white/20">Lowest Net Price Winner</span>
+            <span id="gas-winner-grade-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-950/30">Regular 87</span>
+          </div>
+          <h2 id="gas-winner-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Enter Pump Prices Below</h2>
+          <p id="gas-winner-details" class="text-sm text-white/95">
+            Compare Wawa, 7-Eleven, Sheetz, Fas Rewards &amp; Speedway net prices after app rewards.
+          </p>
+          <p id="gas-winner-savings" class="text-xs font-bold text-amber-100 pt-0.5"></p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
+          <div class="bg-slate-950/30 border border-white/25 rounded-2xl px-4 py-3 text-left sm:text-right">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-white/80">Best Effective Net Price</span>
+            <span id="gas-winner-net-price" class="text-3xl sm:text-4xl font-extrabold tracking-tight">$0.000</span>
+            <span class="text-xs font-semibold text-white/85">/gal</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="gas-winner-live-link" href="https://www.gasbuddy.com/home?search=Raleigh%2C%20NC" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+              <span>Check Live Prices</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+            <button id="gas-winner-log-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-950/35 hover:bg-slate-950/50 border border-white/30 text-white font-bold text-xs sm:text-sm shadow transition">
+              + Log Fill-Up
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Bar: Grade Filter, Area/ZIP Search, + Add Station, Info Note -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div>
+              <label for="gas-grade-filter" class="sr-only">Fuel Grade</label>
+              <select id="gas-grade-filter" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                <option value="ALL">All Fuel Grades</option>
+                <option value="Regular 87">Regular 87</option>
+                <option value="Mid-Grade 89">Mid-Grade 89</option>
+                <option value="Premium 93">Premium 93</option>
+                <option value="Diesel">Diesel</option>
+              </select>
+            </div>
+
+            <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-1.5">
+              <label for="gas-area-input" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-2">Area / ZIP:</label>
+              <input type="text" id="gas-area-input" value="Raleigh, NC" placeholder="e.g., 27601 or Raleigh, NC" class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 w-32 sm:w-40 focus:outline-none" />
+            </div>
+
+            <div class="flex items-center bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-1.5">
+              <label for="gas-tank-gallons" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1.5">Est. Fill:</label>
+              <input type="number" id="gas-tank-gallons" value="15" min="1" max="50" step="1" class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 w-12 focus:outline-none" />
+              <span class="text-xs text-slate-400 font-semibold">gal</span>
+            </div>
+          </div>
+
+          <button id="open-add-station-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow transition">
+            + Add Station
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          <strong>How it works:</strong> Mobile operating systems sandbox individual reward apps (Wawa, 7-Eleven, Sheetz, Fas Rewards, Speedway), so this board combines live GasBuddy / Google Maps quick-search links with your saved loyalty discounts per gallon to rank the true <strong>Effective Net Price</strong>—and syncs spotted prices live between your phone and desktop.
+        </p>
+      </div>
+
+      <!-- Optional Add / Edit Custom Station Form (Collapsed by Default) -->
+      <div id="gas-add-station-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-900 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Add Custom Gas Station</h3>
+          <button type="button" id="close-add-station-btn" class="text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">Cancel</button>
+        </div>
+        <form id="gas-add-station-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Station Name *</label>
+            <input type="text" id="new-station-name" required placeholder="e.g., Circle K or Costco" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Rewards Program</label>
+            <input type="text" id="new-station-program" placeholder="e.g., Inner Circle" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Fuel Grade</label>
+            <select id="new-station-grade" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+              <option value="Regular 87">Regular 87</option>
+              <option value="Mid-Grade 89">Mid-Grade 89</option>
+              <option value="Premium 93">Premium 93</option>
+              <option value="Diesel">Diesel</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Pump Price ($/gal) *</label>
+            <input type="number" id="new-station-pump" step="0.001" min="0" required placeholder="2.999" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">App Discount ($/gal)</label>
+            <input type="number" id="new-station-discount" step="0.01" min="0" value="0.05" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Location / Cross Street / Promo Notes</label>
+            <input type="text" id="new-station-notes" placeholder="e.g., Capital Blvd & I-540, 15¢/gal off promo this week" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow transition">Save Station</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Ranked Station Cards Grid -->
+      <div id="gas-stations-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: CLOUD SYNC & FIREBASE CONFIGURATION                            -->
+  <!-- ======================================================================= -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Multi-Device Cloud Sync Setup</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Connect your Firebase project (e.g., <code class="font-mono text-emerald-600 dark:text-emerald-400">homestock-932a0</code>) using isolated collections</p>
+        </div>
+        <button id="close-sync-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Connection Status Banner -->
+      <div id="modal-sync-banner" class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200">
+        <strong>Currently in Local Browser Mode:</strong> Your data saves automatically on this device. Paste your Firebase Web App Config below to sync live across your phone and desktop.
+      </div>
+
+      <!-- Isolated Collections Info -->
+      <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3.5 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5">
+        <p class="font-bold text-slate-800 dark:text-slate-200">Dedicated Firestore Collections (Zero Collision Guarantee):</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+          <span>&bull; delivery_transactions</span>
+          <span>&bull; delivery_mileage</span>
+          <span>&bull; bbt_llc_transactions</span>
+          <span>&bull; gas_stations</span>
+        </div>
+      </div>
+
+      <!-- Paste Config Textarea -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+          Paste Firebase Config Object or JSON (from Firebase Console &rarr; Project Settings):
+        </label>
+        <textarea id="firebase-config-input" rows="6" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "homestock-932a0.firebaseapp.com",
+  "projectId": "homestock-932a0",
+  "storageBucket": "homestock-932a0.firebasestorage.app",
+  "messagingSenderId": "...",
+  "appId": "..."
+}' class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 font-mono text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        <p class="text-[11px] text-slate-400 mt-1">Supports both strict JSON and copied JS <code class="font-mono">const firebaseConfig = { ... }</code> snippets.</p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="save-firebase-config-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+          Save &amp; Connect Cloud Sync
+        </button>
+        <button id="push-local-to-cloud-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow transition">
+          Sync Local Data to Cloud
+        </button>
+        <button id="disconnect-firebase-btn" type="button" class="px-3.5 py-2.5 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold transition">
+          Disconnect
+        </button>
+      </div>
+
+      <!-- Firestore Security Rules Helper -->
+      <details class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-3 text-xs">
+        <summary class="font-bold cursor-pointer text-slate-700 dark:text-slate-200">View Recommended Firestore Security Rules Snippet</summary>
+        <pre class="mt-2 p-2.5 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px] overflow-x-auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{collection}/{docId} {
+      allow read, write: if collection in [
+        'delivery_transactions',
+        'delivery_mileage',
+        'bbt_llc_transactions',
+        'gas_stations'
+      ];
+    }
+  }
+}</pre>
+      </details>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: TAX RATES & VEHICLES SETTINGS                                  -->
+  <!-- ======================================================================= -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Tax Rates &amp; Vehicles</h3>
+        <button id="close-settings-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">2026 IRS Mileage Rate ($/mi)</label>
+            <input type="number" id="setting-rate-2026" step="0.005" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">2025 IRS Mileage Rate ($/mi)</label>
+            <input type="number" id="setting-rate-2025" step="0.005" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Estimated Tax Set-Aside % (Self-Employment + Income)</label>
+          <input type="number" id="setting-tax-pct" min="0" max="60" step="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold" />
+          <p class="text-[11px] text-slate-400 mt-1">Default is 25% (15.3% SE tax + ~10–12% federal/state bracket).</p>
+        </div>
+
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-3">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Configured Vehicles</label>
+          <div id="settings-vehicle-list" class="space-y-2 mb-3"></div>
+          <div class="flex gap-2">
+            <input type="text" id="new-vehicle-name" placeholder="Add another vehicle (e.g., 2022 Civic)" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+            <button type="button" id="add-vehicle-btn" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+              Add
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <button id="save-settings-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- CUSTOM CONFIRMATION MODAL (NEVER USE window.confirm)                    -->
+  <!-- ======================================================================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full shadow-2xl p-5 space-y-4">
+      <h4 id="confirm-modal-title" class="text-base font-extrabold text-slate-900 dark:text-white">Confirm Action</h4>
+      <p id="confirm-modal-message" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+          Cancel
+        </button>
+        <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN APPLICATION LOGIC + FIREBASE MODULAR SDK (DYNAMICALLY LOADED)      -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. TURBOTAX / IRS SCHEDULE C TAXONOMY & PRESETS
+    // =========================================================================
+    const SCHEDULE_C_CATEGORIES = {
+      income: [
+        { code: "Line 1", name: "Gross Receipts or Sales (1099-NEC / 1099-K / Cash)", group: "Income" },
+        { code: "Line 2", name: "Returns and Allowances (Refunds Issued)", group: "Income" },
+        { code: "Line 6", name: "Other Income (Bonuses, Incentives, Referrals)", group: "Income" },
+      ],
+      expense: [
+        { code: "COGS-1", name: "COGS: Inventory & Product Sourcing", group: "Cost of Goods Sold", llcOnly: false },
+        { code: "COGS-2", name: "COGS: Packaging & Shipping Materials", group: "Cost of Goods Sold", llcOnly: false },
+        { code: "COGS-3", name: "COGS: Direct Supplies & Raw Materials", group: "Cost of Goods Sold", llcOnly: false },
+        { code: "Line 8", name: "Advertising & Marketing", group: "Expenses" },
+        { code: "Line 9", name: "Car & Truck Expenses (Actual Fuel/Repairs/Ins - Compare Only)", group: "Expenses", isActualVehicle: true },
+        { code: "Line 10", name: "Commissions & Fees (Platform, Stripe, Etsy, Seller Fees)", group: "Expenses" },
+        { code: "Line 11", name: "Contract Labor (Subcontractors / Helpers)", group: "Expenses" },
+        { code: "Line 15", name: "Insurance (Business Liability / Commercial)", group: "Expenses" },
+        { code: "Line 17", name: "Legal & Professional Services (LLC Filing, CPA, Software)", group: "Expenses" },
+        { code: "Line 18", name: "Office Expense (Postage, Printer Ink, Stationery)", group: "Expenses" },
+        { code: "Line 20b", name: "Rent or Lease (Equipment, Storage, Vendor Booth)", group: "Expenses" },
+        { code: "Line 21", name: "Repairs & Maintenance (Business Equipment)", group: "Expenses" },
+        { code: "Line 22", name: "Supplies (Hot Bags, Phone Mounts, General Business Supplies)", group: "Expenses" },
+        { code: "Line 23", name: "Taxes & Licenses (State Annual Report, Business License)", group: "Expenses" },
+        { code: "Line 24a", name: "Travel (Lodging, Airfare, Tolls & Parking)", group: "Expenses" },
+        { code: "Line 24b", name: "Deductible Meals (50% Deductible Business Meals)", group: "Expenses", defaultPct: 50 },
+        { code: "Line 25", name: "Utilities (Business Phone % / Internet %)", group: "Expenses" },
+        { code: "Line 27a", name: "Other Expenses (Bank Fees, Background Checks, Misc)", group: "Expenses" },
+      ]
+    };
+
+    const VENDOR_PRESETS = {
+      delivery: [
+        "DoorDash Payout",
+        "Walmart Spark Payout",
+        "Instacart Payout",
+        "Uber Eats Payout",
+        "Grubhub Payout",
+        "Amazon (Insulated Hot Bag / Phone Mount)",
+        "Verizon / AT&T (Business Phone %)",
+        "Stride / Gridwise Subscription",
+        "Parking / Toll Fee"
+      ],
+      llc: [
+        "Customer Sale / Invoice",
+        "Shopify / Stripe / Square Payout",
+        "Inventory / Wholesale Sourcing",
+        "Uline / Amazon Packaging & Boxes",
+        "USPS / UPS / Pirate Ship Labels",
+        "NC Secretary of State (LLC Annual Report)",
+        "Canva / Adobe / Software Subscription",
+        "Meta / Google Ads",
+        "Business Lunch / Client Meal"
+      ]
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE KEYS
+    // =========================================================================
+    const STORAGE_KEYS = {
+      DELIVERY_TX: "hltl_delivery_transactions_v1",
+      LLC_TX: "hltl_bbt_llc_transactions_v1",
+      MILEAGE: "hltl_mileage_logs_v1",
+      GAS_STATIONS: "hltl_gas_stations_v1",
+      SETTINGS: "hltl_settings_v1",
+      FIREBASE_CONFIG: "hltl_firebase_config_v1",
+      THEME: "hltl_theme_v1"
+    };
+
+    const DEFAULT_GAS_STATIONS = [
+      {
+        id: "gas_wawa",
+        name: "Wawa",
+        program: "Wawa Rewards",
+        brandColor: "rose",
+        grade: "Regular 87",
+        pumpPrice: 2.959,
+        discountPerGal: 0.15,
+        notes: "Check Wawa app Fuel Offers tab before pumping",
+        isDefault: true,
+        updatedAt: ""
+      },
+      {
+        id: "gas_7eleven",
+        name: "7-Eleven (7-11)",
+        program: "7Rewards Fuel Loyalty",
+        brandColor: "emerald",
+        grade: "Regular 87",
+        pumpPrice: 2.979,
+        discountPerGal: 0.11,
+        notes: "11¢/gal off member promo + Price Lock in 7-Eleven app",
+        isDefault: true,
+        updatedAt: ""
+      },
+      {
+        id: "gas_sheetz",
+        name: "Sheetz",
+        program: "My Sheetz Rewardz",
+        brandColor: "amber",
+        grade: "Regular 87",
+        pumpPrice: 2.969,
+        discountPerGal: 0.08,
+        notes: "3¢/gal base + Freak bonus points / Unleaded 88 promos",
+        isDefault: true,
+        updatedAt: ""
+      },
+      {
+        id: "gas_fas",
+        name: "Fas Mart / Fas Rewards",
+        program: "Fas Rewards",
+        brandColor: "sky",
+        grade: "Regular 87",
+        pumpPrice: 2.949,
+        discountPerGal: 0.10,
+        notes: "10¢/gal enrolled member rollback + points",
+        isDefault: true,
+        updatedAt: ""
+      },
+      {
+        id: "gas_speedway",
+        name: "Speedway",
+        program: "Speedy Rewards",
+        brandColor: "red",
+        grade: "Regular 87",
+        pumpPrice: 2.989,
+        discountPerGal: 0.07,
+        notes: "Speedy Rewards fuel cents-off & 7-Eleven network perks",
+        isDefault: true,
+        updatedAt: ""
+      }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      rate2026: 0.725,
+      rate2025: 0.70,
+      taxSetAsidePct: 25,
+      vehicles: [
+        { id: "mountaineer", name: "Mountaineer (1998 Mercury Mountaineer)" },
+        { id: "highlander", name: "Highlander (Toyota Highlander)" }
+      ]
+    };
+
+    let state = {
+      activeTab: "delivery", // 'delivery' | 'llc' | 'gas' | 'summary'
+      globalYear: "2026",
+      globalQuarter: "ALL",
+      deliveryTransactions: [],
+      llcTransactions: [],
+      mileageLogs: [],
+      gasStations: [],
+      settings: { ...DEFAULT_SETTINGS },
+      mileageEntryMode: "direct", // 'direct' | 'odometer'
+      cloudConnected: false,
+      firestoreDb: null,
+      unsubscribers: []
+    };
+// ... existing code ... -->
+    // =========================================================================
+    // 4. LOCAL STORAGE PERSISTENCE & JSON BACKUP
+    // =========================================================================
+    function loadFromLocalStorage() {
+      try {
+        const dTx = localStorage.getItem(STORAGE_KEYS.DELIVERY_TX);
+        const lTx = localStorage.getItem(STORAGE_KEYS.LLC_TX);
+        const mil = localStorage.getItem(STORAGE_KEYS.MILEAGE);
+        const gas = localStorage.getItem(STORAGE_KEYS.GAS_STATIONS);
+        const set = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+
+        state.deliveryTransactions = dTx ? JSON.parse(dTx) : [];
+        state.llcTransactions = lTx ? JSON.parse(lTx) : [];
+        state.mileageLogs = mil ? JSON.parse(mil) : [];
+        state.gasStations = gas ? JSON.parse(gas) : DEFAULT_GAS_STATIONS.map((s) => ({ ...s }));
+        if (!Array.isArray(state.gasStations) || state.gasStations.length === 0) {
+          state.gasStations = DEFAULT_GAS_STATIONS.map((s) => ({ ...s }));
+        }
+        if (set) {
+          const parsed = JSON.parse(set);
+          state.settings = {
+            ...DEFAULT_SETTINGS,
+            ...parsed,
+            vehicles: Array.isArray(parsed.vehicles) && parsed.vehicles.length > 0
+              ? parsed.vehicles
+              : DEFAULT_SETTINGS.vehicles
+          };
+        }
+      } catch (err) {
+        console.error("Failed to load local data:", err);
+      }
+    }
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DELIVERY_TX, JSON.stringify(state.deliveryTransactions));
+        localStorage.setItem(STORAGE_KEYS.LLC_TX, JSON.stringify(state.llcTransactions));
+        localStorage.setItem(STORAGE_KEYS.MILEAGE, JSON.stringify(state.mileageLogs));
+        localStorage.setItem(STORAGE_KEYS.GAS_STATIONS, JSON.stringify(state.gasStations));
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      } catch (err) {
+        console.error("Failed to save local data:", err);
+      }
+    }
+// ... existing code ... -->
+        const unsubDeliveryMiles = onSnapshot(
+          collection(db, "delivery_mileage"),
+          (snap) => {
+            const docs = [];
+            snap.forEach((d) => docs.push({ id: d.id, ...d.data() }));
+            state.mileageLogs = docs;
+            saveToLocalStorage();
+            renderCurrentView();
+          },
+          (err) => console.error("Firestore delivery_mileage error:", err)
+        );
+
+        const unsubGasStations = onSnapshot(
+          collection(db, "gas_stations"),
+          (snap) => {
+            if (!snap.empty) {
+              const docs = [];
+              snap.forEach((d) => docs.push({ id: d.id, ...d.data() }));
+              state.gasStations = docs;
+              saveToLocalStorage();
+              renderCurrentView();
+            }
+          },
+          (err) => console.error("Firestore gas_stations error:", err)
+        );
+
+        state.unsubscribers = [unsubDeliveryTx, unsubLlcTx, unsubDeliveryMiles, unsubGasStations];
+        updateSyncStatusUI(true, configObj.projectId || "Connected");
+        if (!silent) showToast(`Connected to ${configObj.projectId || "Firebase Cloud"}!`, "success");
+      } catch (err) {
+// ... existing code ... -->
+        for (const m of state.mileageLogs) {
+          await setDoc(doc(state.firestoreDb, "delivery_mileage", m.id), m);
+        }
+        for (const g of state.gasStations) {
+          await setDoc(doc(state.firestoreDb, "gas_stations", g.id), g);
+        }
+        showToast("All local transactions, mileage & gas prices synced to Cloud!", "success");
+      } catch (err) {
+// ... existing code ... -->
+      const csv = [headers, ...rows].map((r) => r.map(csvEscape).join(",")).join("\n");
+      downloadFile(`turbotax_schedule_c_${scope.toLowerCase()}_${state.globalYear}.csv`, csv);
+      showToast("Exported TurboTax Schedule C Summary CSV!", "success");
+    }
+
+    // =========================================================================
+    // 10B. GAS FINDER (STATION APP & REWARDS PRICE COMPARISON)
+    // =========================================================================
+    function getEffectiveNetGasPrice(station) {
+      const pump = Math.max(0, Number(station.pumpPrice) || 0);
+      const disc = Math.max(0, Number(station.discountPerGal) || 0);
+      return Math.max(0, pump - disc);
+    }
+
+    function buildStationSearchUrls(stationName) {
+      const area = (document.getElementById("gas-area-input")?.value || "Raleigh, NC").trim();
+      const cleanName = stationName.replace(/\(.*?\)/g, "").trim();
+      const mapsQuery = encodeURIComponent(`${cleanName} gas station near ${area}`);
+      const gasBuddyQuery = encodeURIComponent(`${cleanName} ${area}`);
+      return {
+        mapsUrl: `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`,
+        gasBuddyUrl: `https://www.gasbuddy.com/home?search=${gasBuddyQuery}`
+      };
+    }
+
+    function prefillFuelFillUpToDeliveryLedger(station) {
+      const netPrice = getEffectiveNetGasPrice(station);
+      const gallons = Math.max(1, parseFloat(document.getElementById("gas-tank-gallons")?.value) || 15);
+      const estTotal = Number((netPrice * gallons).toFixed(2));
+
+      switchTab("delivery");
+      document.getElementById("tx-type").value = "expense";
+      populateCategoryDropdowns();
+      document.getElementById("tx-category").value = "Car & Truck Expenses (Actual Fuel/Repairs/Ins - Compare Only)";
+      handleCategorySelectionChange();
+      document.getElementById("tx-description").value = `${station.name} Fuel Fill-Up`;
+      document.getElementById("tx-amount").value = estTotal.toFixed(2);
+      document.getElementById("tx-notes").value = `${station.grade || "Regular 87"} @ $${netPrice.toFixed(3)}/gal net (${station.program || "App Rewards"}) x ~${gallons} gal`;
+      updateTransactionPreview();
+
+      const txCard = document.getElementById("tx-entry-card");
+      txCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("tx-amount").focus();
+      showToast(`Pre-filled ${station.name} fill-up ($${estTotal.toFixed(2)}) in Delivery Ledger!`, "info");
+    }
+
+    function renderGasFinderView() {
+      const gradeFilter = document.getElementById("gas-grade-filter").value;
+      const tankGallons = Math.max(1, parseFloat(document.getElementById("gas-tank-gallons").value) || 15);
+
+      const filteredStations = state.gasStations
+        .filter((s) => gradeFilter === "ALL" || (s.grade || "Regular 87") === gradeFilter)
+        .map((s) => ({
+          ...s,
+          netPrice: getEffectiveNetGasPrice(s)
+        }))
+        .sort((a, b) => a.netPrice - b.netPrice);
+
+      const grid = document.getElementById("gas-stations-grid");
+      const winnerNameEl = document.getElementById("gas-winner-name");
+      const winnerGradeEl = document.getElementById("gas-winner-grade-badge");
+      const winnerDetailsEl = document.getElementById("gas-winner-details");
+      const winnerSavingsEl = document.getElementById("gas-winner-savings");
+      const winnerNetEl = document.getElementById("gas-winner-net-price");
+      const winnerLiveLink = document.getElementById("gas-winner-live-link");
+      const winnerLogBtn = document.getElementById("gas-winner-log-btn");
+
+      if (filteredStations.length === 0) {
+        winnerNameEl.textContent = "No Stations Match Filter";
+        winnerGradeEl.textContent = gradeFilter;
+        winnerDetailsEl.textContent = "Switch fuel grade filter to All Fuel Grades or add a station below.";
+        winnerSavingsEl.textContent = "";
+        winnerNetEl.textContent = "$0.000";
+        grid.innerHTML = "";
+        return;
+      }
+
+      const best = filteredStations[0];
+      const worst = filteredStations[filteredStations.length - 1];
+      const rewardSavingsPerTank = (Math.max(0, Number(best.discountPerGal) || 0)) * tankGallons;
+      const spreadSavingsPerTank = Math.max(0, worst.netPrice - best.netPrice) * tankGallons;
+      const bestUrls = buildStationSearchUrls(best.name);
+
+      winnerNameEl.textContent = `${best.name} (${best.program || "Rewards"})`;
+      winnerGradeEl.textContent = best.grade || "Regular 87";
+      winnerDetailsEl.textContent = `Pump: $${(Number(best.pumpPrice) || 0).toFixed(3)}/gal  −  App Discount: $${(Number(best.discountPerGal) || 0).toFixed(2)}/gal`;
+      winnerSavingsEl.textContent = `Saves ${formatCurrency(rewardSavingsPerTank)} via app rewards` +
+        (spreadSavingsPerTank > 0.01 ? ` (${formatCurrency(spreadSavingsPerTank)} cheaper than ${worst.name}) on ${tankGallons} gal` : ` on a ${tankGallons}-gal fill-up`);
+      winnerNetEl.textContent = `$${best.netPrice.toFixed(3)}`;
+      winnerLiveLink.href = bestUrls.gasBuddyUrl;
+      winnerLogBtn.onclick = () => prefillFuelFillUpToDeliveryLedger(best);
+
+      grid.innerHTML = filteredStations
+        .map((st, idx) => {
+          const isBest = idx === 0;
+          const urls = buildStationSearchUrls(st.name);
+          const tankCost = st.netPrice * tankGallons;
+          const diffVsBest = st.netPrice - best.netPrice;
+          const updatedLabel = st.updatedAt
+            ? `Updated ${new Date(st.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`
+            : "Tap price or discount to update";
+
+          return `
+            <div class="rounded-2xl border ${
+              isBest
+                ? "border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/30 dark:bg-emerald-950/20"
+                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+            } shadow-sm p-5 flex flex-col justify-between gap-4 transition">
+              <div class="space-y-3">
+                <!-- Header Row -->
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wider ${
+                        isBest
+                          ? "bg-emerald-600 text-white"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                      }">
+                        ${isBest ? "#1 Best Deal" : `#${idx + 1} (+$${diffVsBest.toFixed(3)}/gal)`}
+                      </span>
+                      <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">${escapeHtml(st.program || "Loyalty App")}</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mt-1">${escapeHtml(st.name)}</h3>
+                  </div>
+
+                  <div class="text-right shrink-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Net / Gal</span>
+                    <span class="text-2xl font-extrabold ${isBest ? "text-emerald-600 dark:text-emerald-400" : "text-slate-900 dark:text-white"}">
+                      $${st.netPrice.toFixed(3)}
+                    </span>
+                    <span class="block text-[11px] font-semibold text-slate-500">~${formatCurrency(tankCost)} / ${tankGallons}g</span>
+                  </div>
+                </div>
+
+                <!-- Editable Price, App Discount & Fuel Grade Inputs -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Pump ($/gal)</label>
+                    <input type="number" step="0.001" min="0" data-gas-id="${escapeHtml(st.id)}" data-gas-field="pumpPrice" value="${(Number(st.pumpPrice) || 0).toFixed(3)}" class="gas-inline-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-1">App Off ($)</label>
+                    <input type="number" step="0.01" min="0" data-gas-id="${escapeHtml(st.id)}" data-gas-field="discountPerGal" value="${(Number(st.discountPerGal) || 0).toFixed(2)}" class="gas-inline-input w-full rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/30 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Grade</label>
+                    <select data-gas-id="${escapeHtml(st.id)}" data-gas-field="grade" class="gas-inline-select w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                      <option value="Regular 87" ${(st.grade || "Regular 87") === "Regular 87" ? "selected" : ""}>Reg 87</option>
+                      <option value="Mid-Grade 89" ${st.grade === "Mid-Grade 89" ? "selected" : ""}>Mid 89</option>
+                      <option value="Premium 93" ${st.grade === "Premium 93" ? "selected" : ""}>Prem 93</option>
+                      <option value="Diesel" ${st.grade === "Diesel" ? "selected" : ""}>Diesel</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Location / App Promo Notes -->
+                <div>
+                  <input type="text" data-gas-id="${escapeHtml(st.id)}" data-gas-field="notes" value="${escapeHtml(st.notes || "")}" placeholder="Station street or app promo note..." class="gas-inline-note w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- Footer Actions: Live Search Links + Log Fill-Up -->
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>${updatedLabel}</span>
+                  ${
+                    !st.isDefault
+                      ? `<button type="button" data-action="delete-station" data-id="${escapeHtml(st.id)}" class="text-rose-500 hover:underline font-semibold">Remove</button>`
+                      : ""
+                  }
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <a href="${urls.gasBuddyUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-bold text-center text-slate-700 dark:text-slate-200 transition">
+                    GasBuddy
+                  </a>
+                  <a href="${urls.mapsUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-bold text-center text-slate-700 dark:text-slate-200 transition">
+                    Maps Nearby
+                  </a>
+                  <button type="button" data-action="log-fillup" data-id="${escapeHtml(st.id)}" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold text-center shadow-sm transition">
+                    + Fill-Up
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // 11. NAVIGATION & MODAL CONTROLLERS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const isTarget = btn.getAttribute("data-tab") === tabName;
+        if (isTarget) {
+          btn.classList.add("active", "bg-slate-900", "text-white", "dark:bg-white", "dark:text-slate-900", "shadow-sm");
+          btn.classList.remove("text-slate-600", "dark:text-slate-300", "hover:bg-slate-100", "dark:hover:bg-slate-800");
+        } else {
+          btn.classList.remove("active", "bg-slate-900", "text-white", "dark:bg-white", "dark:text-slate-900", "shadow-sm");
+          btn.classList.add("text-slate-600", "dark:text-slate-300", "hover:bg-slate-100", "dark:hover:bg-slate-800");
+        }
+      });
+
+      const viewLedger = document.getElementById("view-ledger");
+      const viewGas = document.getElementById("view-gas");
+      const viewSummary = document.getElementById("view-summary");
+
+      viewLedger.classList.add("hidden");
+      viewGas.classList.add("hidden");
+      viewSummary.classList.add("hidden");
+
+      if (tabName === "delivery" || tabName === "llc") {
+        viewLedger.classList.remove("hidden");
+        resetTransactionForm();
+        if (tabName === "delivery") {
+          resetMileageForm();
+        }
+        renderLedgerView();
+      } else if (tabName === "gas") {
+        viewGas.classList.remove("hidden");
+        renderGasFinderView();
+      } else if (tabName === "summary") {
+        viewSummary.classList.remove("hidden");
+        renderSummaryView();
+      }
+    }
+
+    function renderCurrentView() {
+      if (state.activeTab === "delivery" || state.activeTab === "llc") {
+        renderLedgerView();
+      } else if (state.activeTab === "gas") {
+        renderGasFinderView();
+      } else if (state.activeTab === "summary") {
+        renderSummaryView();
+      }
+    }
+// ... existing code ... -->
+      // Summary & Exports
+      document.getElementById("export-turbotax-csv-btn").addEventListener("click", () => exportTurboTaxSummaryCSV("COMBINED"));
+      document.getElementById("export-delivery-tt-btn").addEventListener("click", () => exportTurboTaxSummaryCSV("DELIVERY"));
+      document.getElementById("export-llc-tt-btn").addEventListener("click", () => exportTurboTaxSummaryCSV("LLC"));
+
+      // Gas Finder Events
+      document.getElementById("gas-grade-filter").addEventListener("change", renderGasFinderView);
+      document.getElementById("gas-area-input").addEventListener("input", renderGasFinderView);
+      document.getElementById("gas-tank-gallons").addEventListener("input", renderGasFinderView);
+      document.getElementById("open-add-station-btn").addEventListener("click", () => {
+        document.getElementById("gas-add-station-card").classList.toggle("hidden");
+      });
+      document.getElementById("close-add-station-btn").addEventListener("click", () => {
+        document.getElementById("gas-add-station-card").classList.add("hidden");
+      });
+
+      document.getElementById("gas-add-station-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("new-station-name").value.trim();
+        const program = document.getElementById("new-station-program").value.trim() || "Loyalty Rewards";
+        const grade = document.getElementById("new-station-grade").value;
+        const pumpPrice = parseFloat(document.getElementById("new-station-pump").value) || 0;
+        const discountPerGal = parseFloat(document.getElementById("new-station-discount").value) || 0;
+        const notes = document.getElementById("new-station-notes").value.trim();
+
+        const newStation = {
+          id: generateId("gas"),
+          name,
+          program,
+          brandColor: "rose",
+          grade,
+          pumpPrice,
+          discountPerGal,
+          notes,
+          isDefault: false,
+          updatedAt: new Date().toISOString()
+        };
+
+        state.gasStations.push(newStation);
+        saveToLocalStorage();
+        await syncRecordToCloud("gas_stations", newStation);
+
+        document.getElementById("gas-add-station-form").reset();
+        document.getElementById("gas-add-station-card").classList.add("hidden");
+        renderGasFinderView();
+        showToast(`Added ${name} to Gas Finder!`, "success");
+      });
+
+      document.getElementById("gas-stations-grid").addEventListener("change", async (e) => {
+        const el = e.target;
+        const id = el.getAttribute("data-gas-id");
+        const field = el.getAttribute("data-gas-field");
+        if (!id || !field) return;
+
+        const station = state.gasStations.find((s) => s.id === id);
+        if (!station) return;
+
+        if (field === "pumpPrice" || field === "discountPerGal") {
+          station[field] = Math.max(0, parseFloat(el.value) || 0);
+        } else {
+          station[field] = el.value.trim();
+        }
+        station.updatedAt = new Date().toISOString();
+
+        saveToLocalStorage();
+        await syncRecordToCloud("gas_stations", station);
+        renderGasFinderView();
+        showToast(`Updated ${station.name} gas price!`, "success");
+      });
+
+      document.getElementById("gas-stations-grid").addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+        const station = state.gasStations.find((s) => s.id === id);
+        if (!station) return;
+
+        if (action === "log-fillup") {
+          prefillFuelFillUpToDeliveryLedger(station);
+        } else if (action === "delete-station") {
+          const confirmed = await showConfirmModal("Remove Gas Station", `Remove ${station.name} from your Gas Finder list?`);
+          if (!confirmed) return;
+          state.gasStations = state.gasStations.filter((s) => s.id !== id);
+          saveToLocalStorage();
+          await deleteRecordFromCloud("gas_stations", id);
+          renderGasFinderView();
+          showToast("Station removed.", "info");
+        }
+      });
+
+      // JSON Backup & Restore
+      document.getElementById("export-json-backup-btn").addEventListener("click", () => {
+        const backup = {
+          exportedAt: new Date().toISOString(),
+          deliveryTransactions: state.deliveryTransactions,
+          llcTransactions: state.llcTransactions,
+          mileageLogs: state.mileageLogs,
+          gasStations: state.gasStations,
+          settings: state.settings
+        };
+        downloadFile(`hustle_llc_backup_${getTodayISO()}.json`, JSON.stringify(backup, null, 2), "application/json");
+        showToast("JSON Backup downloaded!", "success");
+      });
+// ... existing code ... -->
+          if (Array.isArray(parsed.deliveryTransactions)) state.deliveryTransactions = parsed.deliveryTransactions;
+          if (Array.isArray(parsed.llcTransactions)) state.llcTransactions = parsed.llcTransactions;
+          if (Array.isArray(parsed.mileageLogs)) state.mileageLogs = parsed.mileageLogs;
+          if (Array.isArray(parsed.gasStations)) state.gasStations = parsed.gasStations;
+          if (parsed.settings) state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+          saveToLocalStorage();
+          renderCurrentView();
+          showToast("Backup restored successfully!", "success");
+        } catch (err) {
+// ... existing code ... -->
