@@ -287,6 +287,8 @@
               <div>
                 <strong>IRS Business Gift Limit ($25/person/year):</strong> Deduct up to <strong>$25 per recipient per tax year</strong> (plus incidental shipping/wrapping). Record the recipient's name and business purpose in the description, and enter only the deductible amount (up to $25/person + shipping).
               </div>
+            </div>
+
             <!-- Google Drive Receipt Scanner / PDF Attachment Block (Hustle/<Year>) -->
             <div class="sm:col-span-2 lg:col-span-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-3 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -655,6 +657,14 @@
           <div class="lg:col-span-4">
             <label for="llc-tx-payment" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Payment Method</label>
             <select id="llc-tx-payment" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="BB&T Business Checking">BB&amp;T Business Checking</option>
+              <option value="BB&T Business Debit">BB&amp;T Business Debit</option>
+              <option value="Business Credit Card">Business Credit Card</option>
+              <option value="PayPal / Stripe Balance">PayPal / Stripe Balance</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+
           <!-- Google Drive Receipt Scanner / PDF Attachment Block for BB&T LLC (Hustle/<Year>) -->
           <div class="sm:col-span-2 lg:col-span-12 rounded-xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1502,6 +1512,28 @@
           const tokenClient = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
             scope: GOOGLE_DRIVE_SCOPE,
+            callback: (resp) => {
+              if (resp && resp.access_token) {
+                appState.driveAccessToken = resp.access_token;
+                const expiresInSec = Number(resp.expires_in) || 3500;
+                appState.driveTokenExpiresAt = Date.now() + expiresInSec * 1000;
+                updateDriveStatusUI();
+                resolve(resp.access_token);
+              } else {
+                reject(new Error((resp && resp.error_description) || (resp && resp.error) || "Google Drive authorization failed."));
+              }
+            },
+            error_callback: (err) => {
+              reject(new Error((err && err.message) || "Google Drive popup closed or blocked."));
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: "" });
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
     // Client-side attachment processor: preserves raw PDFs or compresses images to ~250 KB JPEG
     function isPdfFile(file) {
       if (!file) return false;
@@ -1631,6 +1663,25 @@
       });
       return created.id;
     }
+
+    async function ensureHustleYearFolder(token, dateStr) {
+      const yearStr = (dateStr || todayISO()).slice(0, 4) || new Date().getFullYear().toString();
+      let hustleRootId = appState.driveFolders.hustleRootId;
+      if (!hustleRootId) {
+        hustleRootId = await findOrCreateDriveFolder(token, "Hustle", null);
+        appState.driveFolders.hustleRootId = hustleRootId;
+      }
+
+      let yearFolderId = appState.driveFolders.years[yearStr];
+      if (!yearFolderId) {
+        yearFolderId = await findOrCreateDriveFolder(token, yearStr, hustleRootId);
+        appState.driveFolders.years[yearStr] = yearFolderId;
+      }
+      saveLocal();
+      updateDriveStatusUI();
+      return { hustleRootId, yearFolderId, yearStr };
+    }
+
     function buildReceiptFileName(ledgerKind, record, extension = "jpg") {
       const datePart = record.date || todayISO();
       const ledgerLabel = ledgerKind === "llc" ? "BBT-LLC" : "Delivery";
