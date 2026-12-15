@@ -158,31 +158,31 @@
       <!-- Top Summary KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gross Delivery Payouts</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gross Payouts</p>
           <p id="del-kpi-income" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">$0.00</p>
           <p class="text-xs text-slate-400 mt-1">Schedule C Line 1</p>
         </div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Delivery Expenses</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Direct Expenses</p>
           <p id="del-kpi-expenses" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">$0.00</p>
-          <p class="text-xs text-slate-400 mt-1">Direct Deductible Costs</p>
+          <p class="text-xs text-slate-400 mt-1">Supplies, Phone &amp; Gear</p>
         </div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Standard Mileage Deduction</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">IRS Mileage Deduction</p>
           <p id="del-kpi-mileage-ded" class="text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-1">$0.00</p>
           <p id="del-kpi-mileage-sub" class="text-xs text-slate-400 mt-1">0.0 business mi @ $0.725/mi</p>
         </div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Est. Net Profit</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Net Delivery Profit</p>
           <p id="del-kpi-net" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">$0.00</p>
           <p class="text-xs text-slate-400 mt-1">Schedule C Line 31</p>
         </div>
       </div>
 
-      <!-- Two Side-by-Side Forms: Log Payout/Expense & Log Vehicle Miles -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <!-- Left Form: Log Payout or Expense -->
-        <div id="del-tx-card" class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+      <!-- Dual Forms Row: Left = Food Delivery Payout/Expense, Right = Vehicle Mileage -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Card (7 cols): Food Delivery Transaction Form -->
+        <div id="del-tx-card" class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5">
           <div class="flex items-center justify-between mb-4">
             <h2 id="del-tx-form-title" class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
@@ -193,115 +193,137 @@
             </button>
           </div>
 
-          <form id="del-tx-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+          <form id="del-tx-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <input type="hidden" id="del-tx-edit-id" value="" />
             <input type="hidden" id="del-tx-existing-receipt-url" value="" />
             <input type="hidden" id="del-tx-existing-receipt-name" value="" />
 
-            <!-- Date -->
-            <div class="lg:col-span-4">
+            <div>
               <label for="del-tx-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Date *</label>
               <input type="date" id="del-tx-date" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
             </div>
 
-            <!-- Type -->
-            <div class="lg:col-span-4">
+            <div>
               <label for="del-tx-type" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Type *</label>
               <select id="del-tx-type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                <option value="income">Payout / Income (+)</option>
+                <option value="income">Payout / Earnings (+)</option>
                 <option value="expense">Expense (-)</option>
               </select>
             </div>
 
-            <!-- Amount -->
-            <div class="lg:col-span-4">
-              <label for="del-tx-amount" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Amount ($) *</label>
-              <input type="number" id="del-tx-amount" step="0.01" min="0" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-extrabold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
-            </div>
-
-            <!-- Platform / Vendor -->
-            <div class="lg:col-span-5">
+            <div>
               <label for="del-tx-vendor" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Platform / Vendor *</label>
-              <input type="text" id="del-tx-vendor" list="del-vendor-list" required placeholder="e.g., DoorDash, Spark, Amazon..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              <input type="text" id="del-tx-vendor" list="del-vendor-list" required placeholder="e.g., DoorDash, Spark, Wawa, Amazon..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
               <datalist id="del-vendor-list">
                 <option value="DoorDash"></option>
                 <option value="Walmart Spark"></option>
                 <option value="Instacart"></option>
                 <option value="Uber Eats"></option>
                 <option value="Grubhub"></option>
-                <option value="Amazon"></option>
                 <option value="Wawa"></option>
                 <option value="Sheetz"></option>
                 <option value="7-Eleven"></option>
+                <option value="Amazon"></option>
               </datalist>
             </div>
 
+            <div>
+              <label for="del-tx-amount" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Amount ($) *</label>
+              <input type="number" id="del-tx-amount" step="0.01" min="0" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-extrabold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
             <!-- Description + Clickable Suggested Category Badge -->
-            <div class="lg:col-span-7">
+            <div class="sm:col-span-2">
               <label for="del-tx-desc" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Description *</label>
-              <input type="text" id="del-tx-desc" required placeholder="e.g., Dinner shift payout, Insulated hot bag, Phone mount..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              <input type="text" id="del-tx-desc" required placeholder="e.g., Friday dinner dash payout, Insulated catering bag, Phone mount..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
               <div id="delivery-category-suggestion" class="mt-1.5 min-h-[24px]"></div>
             </div>
 
-            <!-- TurboTax Schedule C Category Dropdown -->
-            <div class="sm:col-span-2 lg:col-span-8">
+            <!-- TurboTax Schedule C Category -->
+            <div class="sm:col-span-2">
               <label for="del-tx-category" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">TurboTax Schedule C Category *</label>
               <select id="del-tx-category" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all">
                 <option value="Line 1: Gross Receipts / DoorDash, Spark, Instacart">Line 1: Gross Receipts / DoorDash, Spark, Instacart</option>
-                <option value="Line 8: Advertising">Line 8: Advertising</option>
+                <option value="Line 22: Supplies (Hot Bags, Mounts, Gear)">Line 22: Supplies (Hot Bags, Mounts, Gear)</option>
+                <option value="Line 25: Utilities / Phone & Data">Line 25: Utilities / Phone &amp; Data</option>
                 <option value="Line 9: Car & Truck Expenses (Actual)">Line 9: Car &amp; Truck Expenses (Actual)</option>
                 <option value="Line 10: Commissions & Fees">Line 10: Commissions &amp; Fees</option>
                 <option value="Line 15: Insurance">Line 15: Insurance</option>
                 <option value="Line 18: Office Expense">Line 18: Office Expense</option>
-                <option value="Line 22: Supplies (Hot Bags, Mounts, Gear)">Line 22: Supplies (Hot Bags, Mounts, Gear)</option>
                 <option value="Line 24b: Deductible Meals (50%)">Line 24b: Deductible Meals (50%)</option>
-                <option value="Line 25: Utilities / Phone & Data">Line 25: Utilities / Phone &amp; Data</option>
+                <option value="Line 8: Advertising">Line 8: Advertising</option>
                 <option value="Line 27a – Business Gifts ($25/person cap)">Line 27a – Business Gifts ($25/person cap)</option>
                 <option value="Line 27a: Other Expenses">Line 27a: Other Expenses</option>
               </select>
             </div>
 
-            <!-- Payment Method -->
-            <div class="sm:col-span-2 lg:col-span-4">
+            <!-- Line 9 Standard Mileage vs Actual Warning -->
+            <div id="del-line9-warning" class="hidden sm:col-span-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+              <div>
+                <strong>IRS Line 9 Reminder:</strong> If you claim the <strong>Standard Mileage Rate</strong> ($0.725/mi in 2026), TurboTax automatically excludes individual gas/repair receipts (though logging them helps compare Standard vs. Actual expenses).
+              </div>
+            </div>
+
+            <!-- Business Gift $25 Cap Warning -->
+            <div id="del-gift-warning" class="hidden sm:col-span-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 p-3 text-xs text-purple-900 dark:text-purple-200 flex items-start gap-2.5">
+              <i data-lucide="gift" class="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5"></i>
+              <div>
+                <strong>IRS Business Gift Limit ($25/person/year):</strong> Deduct up to <strong>$25 per recipient per tax year</strong> (plus incidental shipping/wrapping). Note the recipient and business purpose in the description.
+              </div>
+            </div>
+
+            <!-- Payment Method & Notes -->
+            <div>
               <label for="del-tx-payment" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Payment Method</label>
               <select id="del-tx-payment" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                <option value="DasherDirect / Branch">DasherDirect / Branch</option>
-                <option value="Checking Account">Checking Account</option>
+                <option value="DasherDirect / Crimson">DasherDirect / Crimson</option>
+                <option value="Direct Deposit / ACH">Direct Deposit / ACH</option>
+                <option value="Personal Debit / Checking">Personal Debit / Checking</option>
                 <option value="Credit Card">Credit Card</option>
-                <option value="Debit Card">Debit Card</option>
                 <option value="Cash">Cash</option>
               </select>
             </div>
 
-            <!-- IRS Double-Dip Reminder Alert -->
-            <div id="del-line9-warning" class="hidden sm:col-span-2 lg:col-span-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
-              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-              <div>
-                <strong>IRS Double-Dip Reminder:</strong> Since you track business miles for the <strong>Standard Mileage Deduction</strong>, TurboTax does not allow deducting actual gas, oil changes, repairs, or auto insurance on top of standard mileage. Log actual vehicle costs here only to compare methods at tax time.
-              </div>
+            <div>
+              <label for="del-tx-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Notes</label>
+              <input type="text" id="del-tx-notes" placeholder="Optional shift or receipt notes..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
             </div>
 
-            <!-- IRS Business Gift $25 Cap Reminder Alert (Delivery) -->
-            <div id="del-gift-warning" class="hidden sm:col-span-2 lg:col-span-12 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 p-3 text-xs text-purple-900 dark:text-purple-200 flex items-start gap-2.5">
-              <i data-lucide="gift" class="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5"></i>
-              <div>
-                <strong>IRS Business Gift Limit ($25/person/year):</strong> Deduct up to <strong>$25 per recipient per tax year</strong> (plus incidental shipping/wrapping). Record the recipient's name and business purpose in the description, and enter only the deductible amount (up to $25/person + shipping).
+            <!-- Optional Quick-Add Shift Mileage -->
+            <div id="del-shift-miles-wrapper" class="sm:col-span-2 rounded-xl border border-sky-200 dark:border-sky-900/50 bg-sky-50/40 dark:bg-sky-950/20 p-3 space-y-2.5">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input type="checkbox" id="del-also-log-miles" class="rounded text-sky-600 focus:ring-sky-500" />
+                <span>Also log shift delivery miles with this entry</span>
+              </label>
+              <div id="del-shift-miles-fields" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+                <div>
+                  <label for="del-shift-vehicle" class="block text-[11px] font-semibold text-slate-500 mb-1">Vehicle</label>
+                  <select id="del-shift-vehicle" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold">
+                    <option value="Mountaineer">Mountaineer</option>
+                    <option value="Highlander">Highlander</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="del-shift-miles" class="block text-[11px] font-semibold text-slate-500 mb-1">Business Miles</label>
+                  <input type="number" id="del-shift-miles" step="0.1" min="0" placeholder="0.0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold" />
+                </div>
               </div>
             </div>
 
             <!-- Google Drive Receipt Scanner / PDF Attachment Block (Hustle/<Year>) -->
-            <div class="sm:col-span-2 lg:col-span-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-3 space-y-2.5">
+            <div class="sm:col-span-2 rounded-xl border border-emerald-200/70 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
-                  <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold shadow-sm cursor-pointer transition">
+                  <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer transition">
                     <span>📷 Scan Receipt</span>
                     <input type="file" id="del-receipt-input" accept="image/*" capture="environment" class="hidden" />
                   </label>
-                  <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm cursor-pointer transition">
+                  <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold shadow-sm cursor-pointer transition">
                     <span>📄 Upload PDF / File</span>
                     <input type="file" id="del-pdf-input" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp" class="hidden" />
                   </label>
-                  <span id="del-receipt-status" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span id="del-receipt-status" class="text-xs font-medium text-slate-600 dark:text-slate-400">
                     Uploads to <code id="del-folder-hint" class="font-mono text-[11px]">Hustle/2026</code>
                   </span>
                 </div>
@@ -322,137 +344,118 @@
               </div>
             </div>
 
-            <!-- Optional Shift Mileage Quick-Log -->
-            <div id="del-shift-miles-wrapper" class="sm:col-span-2 lg:col-span-12 rounded-xl border border-sky-200 dark:border-sky-900/70 bg-sky-50/70 dark:bg-sky-950/30 p-3 space-y-2.5">
-              <label class="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" id="del-also-log-miles" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500" />
-                <span class="text-xs font-bold text-sky-900 dark:text-sky-200">Also log shift mileage with this entry?</span>
-              </label>
-              <div id="del-shift-miles-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label for="del-shift-vehicle" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Vehicle</label>
-                  <select id="del-shift-vehicle" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold">
-                    <option value="Mountaineer">Mountaineer</option>
-                    <option value="Highlander">Highlander</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="del-shift-miles" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Shift Miles</label>
-                  <input type="number" id="del-shift-miles" step="0.1" min="0" placeholder="e.g., 38.5" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-extrabold" />
-                </div>
-              </div>
-            </div>
-
-            <div class="sm:col-span-2 lg:col-span-12 flex justify-end">
-              <button type="submit" id="del-tx-submit-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition cursor-pointer">
+            <div class="sm:col-span-2 pt-1">
+              <button type="submit" id="del-tx-submit-btn" class="w-full py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition cursor-pointer">
                 Save Delivery Entry
               </button>
             </div>
           </form>
         </div>
 
-        <!-- Right Form: Log Vehicle Miles -->
-        <div id="mile-card" class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col justify-between">
+        <!-- Right Card (5 cols): Vehicle Mileage Tracker -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col justify-between">
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center justify-between gap-2 mb-4">
               <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-                <span>Log Vehicle Miles</span>
+                <i data-lucide="car" class="w-4 h-4 text-sky-500"></i>
+                <span>Log Vehicle Mileage</span>
               </h2>
               <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
                 <button type="button" id="mile-mode-trip-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">
                   Trip Miles
                 </button>
                 <button type="button" id="mile-mode-odo-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-400 transition cursor-pointer">
-                  Odometer Start/End
+                  Odometer
                 </button>
               </div>
             </div>
 
-            <form id="mile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="mile-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Date *</label>
-                <input type="date" id="mile-date" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            <form id="mile-form" class="space-y-3.5">
+              <input type="hidden" id="mile-purpose" value="business" />
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="mile-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Date *</label>
+                  <input type="date" id="mile-date" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="mile-vehicle" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vehicle *</label>
+                  <select id="mile-vehicle" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <option value="Mountaineer">Mountaineer</option>
+                    <option value="Highlander">Highlander</option>
+                  </select>
+                </div>
               </div>
 
+              <!-- Purpose Toggle -->
               <div>
-                <label for="mile-vehicle" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vehicle *</label>
-                <select id="mile-vehicle" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                  <option value="Mountaineer">Mountaineer</option>
-                  <option value="Highlander">Highlander</option>
-                </select>
-              </div>
-
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trip Purpose *</label>
+                <span class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trip Purpose *</span>
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" id="mile-purpose-biz-btn" class="py-2 px-3 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-600 text-white shadow-sm transition cursor-pointer">
-                    Food Delivery (Business)
+                    Food Delivery (Deductible)
                   </button>
                   <button type="button" id="mile-purpose-pers-btn" class="py-2 px-3 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition cursor-pointer">
-                    Personal / Commuting
+                    Personal / Commute
                   </button>
                 </div>
-                <input type="hidden" id="mile-purpose" value="business" />
               </div>
 
-              <div id="mile-trip-input-wrap" class="sm:col-span-2">
-                <label for="mile-trip-miles" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trip Miles *</label>
+              <!-- Trip Miles Input -->
+              <div id="mile-trip-input-wrap">
+                <label for="mile-trip-miles" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Total Trip Miles *</label>
                 <input type="number" id="mile-trip-miles" step="0.1" min="0" placeholder="e.g., 42.5" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-extrabold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
               </div>
 
-              <div id="mile-odo-input-wrap" class="hidden sm:col-span-2 grid grid-cols-2 gap-2.5">
+              <!-- Odometer Start / End Inputs -->
+              <div id="mile-odo-input-wrap" class="hidden grid grid-cols-2 gap-3">
                 <div>
-                  <label for="mile-odo-start" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Odometer Start *</label>
-                  <input type="number" id="mile-odo-start" step="0.1" min="0" placeholder="Start" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                  <label for="mile-odo-start" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Odometer Start</label>
+                  <input type="number" id="mile-odo-start" step="0.1" min="0" placeholder="124500.0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-mono font-bold" />
                 </div>
                 <div>
-                  <label for="mile-odo-end" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Odometer End *</label>
-                  <input type="number" id="mile-odo-end" step="0.1" min="0" placeholder="End" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                  <label for="mile-odo-end" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Odometer End</label>
+                  <input type="number" id="mile-odo-end" step="0.1" min="0" placeholder="124542.5" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-mono font-bold" />
                 </div>
               </div>
 
-              <div class="sm:col-span-2">
-                <label for="mile-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Route / Shift Notes *</label>
-                <input type="text" id="mile-notes" required placeholder="e.g., DoorDash dinner shift Downtown Raleigh" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              <div>
+                <label for="mile-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Route / Shift Notes</label>
+                <input type="text" id="mile-notes" placeholder="e.g., Raleigh North Hills dinner shift..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
               </div>
 
-              <div class="flex flex-col justify-end">
-                <span class="block text-[11px] font-semibold text-slate-400 mb-1">Est. Deduction</span>
-                <div id="mile-live-preview" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-extrabold text-sky-700 dark:text-sky-300">
-                  0.0 mi &bull; $0.00
-                </div>
+              <div class="rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900 px-3.5 py-2.5 flex items-center justify-between text-xs">
+                <span class="font-semibold text-sky-900 dark:text-sky-200">Est. IRS Write-Off:</span>
+                <span id="mile-live-preview" class="font-extrabold text-sky-700 dark:text-sky-300">0.0 mi &bull; $0.00</span>
               </div>
-              <div class="flex items-end">
-                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition cursor-pointer">
-                  Save Mileage
-                </button>
-              </div>
+
+              <button type="submit" class="w-full py-2.5 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition cursor-pointer">
+                Save Mileage Trip
+              </button>
             </form>
           </div>
         </div>
       </div>
 
-      <!-- Vehicle Breakdown Cards: Mountaineer & Highlander -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="vehicle-breakdown-cards"></div>
+      <!-- Dual Vehicle Breakdown Cards (Mountaineer & Highlander) -->
+      <div id="vehicle-breakdown-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
-      <!-- Searchable & Filterable Food Delivery Ledger Table -->
+      <!-- Food Delivery Ledger Table -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">Food Delivery Ledger</h3>
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">Food Delivery Payouts &amp; Expenses</h3>
             <p class="text-xs text-slate-400">Filtered by active Tax Year &amp; Quarter</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="text" id="del-search-input" placeholder="Search platform, desc, notes..." class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <input type="text" id="del-search-input" placeholder="Search platform, desc..." class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
             <select id="del-filter-type" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold">
               <option value="ALL">All Types</option>
-              <option value="income">Payouts / Income</option>
-              <option value="expense">Expenses</option>
+              <option value="income">Payouts (+)</option>
+              <option value="expense">Expenses (-)</option>
             </select>
-            <button type="button" id="export-del-csv-btn" class="px-3.5 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <button type="button" id="export-del-csv-btn" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>CSV Export</span>
+              <span>Export CSV</span>
             </button>
           </div>
         </div>
@@ -463,8 +466,8 @@
                 <th class="py-3 px-4">Date</th>
                 <th class="py-3 px-4">Platform / Description</th>
                 <th class="py-3 px-4">Schedule C Category</th>
-                <th class="py-3 px-4 hidden md:table-cell">Payment</th>
-                <th class="py-3 px-4 text-center">Receipt</th>
+                <th class="py-3 px-4 hidden md:table-cell">Method</th>
+                <th class="py-3 px-4 text-center">Drive Scan</th>
                 <th class="py-3 px-4 text-right">Amount</th>
                 <th class="py-3 px-4 text-center">Actions</th>
               </tr>
@@ -479,7 +482,7 @@
         <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">Vehicle Mileage Log</h3>
-            <p class="text-xs text-slate-400">Mountaineer &amp; Highlander business vs. personal trip log</p>
+            <p class="text-xs text-slate-400">IRS Form 4562 / Schedule C Part IV Record</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="mile-filter-vehicle" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold">
@@ -489,12 +492,12 @@
             </select>
             <select id="mile-filter-purpose" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold">
               <option value="ALL">All Purposes</option>
-              <option value="business">Food Delivery (Business)</option>
-              <option value="personal">Personal / Commuting</option>
+              <option value="business">Food Delivery</option>
+              <option value="personal">Personal</option>
             </select>
             <button type="button" id="export-mile-csv-btn" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>CSV Export</span>
+              <span>Mileage CSV</span>
             </button>
           </div>
         </div>
@@ -505,7 +508,7 @@
                 <th class="py-3 px-4">Date</th>
                 <th class="py-3 px-4">Vehicle</th>
                 <th class="py-3 px-4">Purpose</th>
-                <th class="py-3 px-4">Route / Shift Notes</th>
+                <th class="py-3 px-4">Route / Notes</th>
                 <th class="py-3 px-4 hidden md:table-cell">Odometer</th>
                 <th class="py-3 px-4 text-right">Miles</th>
                 <th class="py-3 px-4 text-right">Est. Deduction</th>
@@ -519,20 +522,15 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: BB&T LLC LEDGER (TERRILYN) — NO MILEAGE TRACKING             -->
+    <!-- TAB 2: BB&T LLC LEDGER (TERRILYN) — WORK-FROM-HOME SUPPORT BUSINESS   -->
     <!-- =================================================================== -->
     <section id="tab-llc" class="tab-panel hidden space-y-6">
       <!-- Top Summary KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gross Receipts</p>
           <p id="llc-kpi-income" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">$0.00</p>
           <p class="text-xs text-slate-400 mt-1">Schedule C Line 1</p>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cost of Goods Sold (COGS)</p>
-          <p id="llc-kpi-cogs" class="text-2xl font-extrabold text-orange-600 dark:text-orange-400 mt-1">$0.00</p>
-          <p class="text-xs text-slate-400 mt-1">Schedule C Part III (Line 4)</p>
         </div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
           <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Operating Expenses</p>
@@ -573,8 +571,7 @@
           <div class="lg:col-span-3">
             <label for="llc-tx-type" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Type *</label>
             <select id="llc-tx-type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-              <option value="income">Income / Gross Receipts (+)</option>
-              <option value="cogs">COGS (Inventory / Materials) (-)</option>
+              <option value="income">Income / Service Payout (+)</option>
               <option value="expense">Operating Expense (-)</option>
             </select>
           </div>
@@ -582,15 +579,15 @@
           <!-- Vendor / Client -->
           <div class="lg:col-span-6">
             <label for="llc-tx-vendor" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Vendor / Client *</label>
-            <input type="text" id="llc-tx-vendor" list="llc-vendor-list" required placeholder="e.g., Etsy Customer, Uline, Pirate Ship, Canva..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <input type="text" id="llc-tx-vendor" list="llc-vendor-list" required placeholder="e.g., Support Client, Zoom, Microsoft 365, Staples..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
             <datalist id="llc-vendor-list">
-              <option value="Etsy Payout"></option>
-              <option value="Shopify / Stripe"></option>
-              <option value="Square Sales"></option>
-              <option value="Uline"></option>
-              <option value="Pirate Ship"></option>
-              <option value="USPS / UPS"></option>
-              <option value="Canva"></option>
+              <option value="Client Support Payout"></option>
+              <option value="Stripe / ACH Deposit"></option>
+              <option value="Zoom / RingCentral"></option>
+              <option value="Microsoft 365 / Google Workspace"></option>
+              <option value="Spectrum / AT&T Internet"></option>
+              <option value="Staples / Amazon Office"></option>
+              <option value="Canva / Adobe"></option>
               <option value="NC Secretary of State"></option>
             </datalist>
           </div>
@@ -598,7 +595,7 @@
           <!-- Description + Clickable Suggested Category Badge -->
           <div class="sm:col-span-2 lg:col-span-6">
             <label for="llc-tx-desc" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Description *</label>
-            <input type="text" id="llc-tx-desc" required placeholder="e.g., Wholesale inventory lot, Bubble mailers & labels, Etsy seller fees..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <input type="text" id="llc-tx-desc" required placeholder="e.g., Monthly customer support retainer, Headset & office supplies, Software subscription..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
             <div id="llc-category-suggestion" class="mt-1.5 min-h-[24px]"></div>
           </div>
 
@@ -606,12 +603,9 @@
           <div class="sm:col-span-2 lg:col-span-6">
             <label for="llc-tx-category" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">TurboTax Schedule C Category *</label>
             <select id="llc-tx-category" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
-              <option value="Line 1: Gross Receipts / Sales">Line 1: Gross Receipts / Sales</option>
-              <option value="Line 4 COGS: Inventory / Sourcing">Line 4 COGS: Inventory / Sourcing</option>
-              <option value="Line 4 COGS: Packaging & Shipping Materials">Line 4 COGS: Packaging &amp; Shipping Materials</option>
-              <option value="Line 4 COGS: Direct Supplies & Materials">Line 4 COGS: Direct Supplies &amp; Materials</option>
+              <option value="Line 1: Gross Receipts / Service Income">Line 1: Gross Receipts / Service Income</option>
               <option value="Line 8: Advertising & Marketing">Line 8: Advertising &amp; Marketing</option>
-              <option value="Line 10: Commissions & Platform Fees (Etsy, eBay, Square, Stripe)">Line 10: Commissions &amp; Platform Fees (Etsy, eBay, Square, Stripe)</option>
+              <option value="Line 10: Commissions & Platform Fees (Stripe, PayPal, Upwork)">Line 10: Commissions &amp; Platform Fees (Stripe, PayPal, Upwork)</option>
               <option value="Line 11: Contract Labor">Line 11: Contract Labor</option>
               <option value="Line 15: Business Insurance">Line 15: Business Insurance</option>
               <option value="Line 17: Legal & Professional Services">Line 17: Legal &amp; Professional Services</option>
@@ -724,7 +718,6 @@
             <select id="llc-filter-type" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold">
               <option value="ALL">All Types</option>
               <option value="income">Income / Gross Receipts</option>
-              <option value="cogs">COGS</option>
               <option value="expense">Operating Expenses</option>
             </select>
             <button type="button" id="export-llc-csv-btn" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
@@ -1174,20 +1167,17 @@
     ];
 
     const LLC_KEYWORD_RULES = [
-      { type: "income", keywords: ["sale", "invoice", "client", "customer", "etsy", "ebay", "shopify", "poshmark", "mercari", "payout", "revenue", "order"], category: "Line 1: Gross Receipts / Sales" },
+      { type: "income", keywords: ["support", "service", "retainer", "consulting", "invoice", "client", "customer", "payout", "revenue", "contract", "ach"], category: "Line 1: Gross Receipts / Service Income" },
       { type: "expense", keywords: ["office gift", "client gift", "gift basket", "thank you gift", "thank-you gift", "gift card", "gift"], category: "Line 27a – Business Gifts ($25/person cap)" },
-      { type: "cogs", keywords: ["inventory", "wholesale", "sourcing", "auction", "estate sale", "pallet", "merchandise", "stock", "resale", "goods"], category: "Line 4 COGS: Inventory / Sourcing" },
-      { type: "cogs", keywords: ["box", "boxes", "bubble", "mailer", "poly", "tape", "label", "shipping", "postage", "pirate ship", "usps", "ups", "fedex", "uline", "packaging"], category: "Line 4 COGS: Packaging & Shipping Materials" },
-      { type: "cogs", keywords: ["material", "fabric", "vinyl", "blank", "raw", "component", "craft", "ingredient"], category: "Line 4 COGS: Direct Supplies & Materials" },
-      { type: "expense", keywords: ["etsy fee", "ebay fee", "stripe", "square", "paypal", "processing", "commission", "seller fee", "transaction fee"], category: "Line 10: Commissions & Platform Fees (Etsy, eBay, Square, Stripe)" },
-      { type: "expense", keywords: ["ad", "ads", "facebook", "meta", "instagram", "google ads", "tiktok", "marketing", "promo", "flyer", "business card"], category: "Line 8: Advertising & Marketing" },
-      { type: "expense", keywords: ["canva", "adobe", "software", "subscription", "ink", "toner", "paper", "printer", "office", "staples"], category: "Line 18: Office Expense & Software" },
+      { type: "expense", keywords: ["stripe", "paypal", "square", "processing", "commission", "platform fee", "transaction fee", "upwork", "fiverr"], category: "Line 10: Commissions & Platform Fees (Stripe, PayPal, Upwork)" },
+      { type: "expense", keywords: ["ad", "ads", "facebook", "meta", "instagram", "google ads", "linkedin", "marketing", "promo", "flyer", "business card", "website"], category: "Line 8: Advertising & Marketing" },
+      { type: "expense", keywords: ["canva", "adobe", "zoom", "microsoft", "google workspace", "software", "subscription", "crm", "ink", "toner", "paper", "printer", "office", "staples"], category: "Line 18: Office Expense & Software" },
       { type: "expense", keywords: ["llc", "secretary of state", "annual report", "cpa", "accountant", "legal", "lawyer", "registered agent", "turbotax", "filing"], category: "Line 17: Legal & Professional Services" },
-      { type: "expense", keywords: ["contractor", "freelancer", "assistant", "1099", "helper", "photographer", "designer"], category: "Line 11: Contract Labor" },
-      { type: "expense", keywords: ["insurance", "liability", "policy", "hiscox", "next insurance"], category: "Line 15: Business Insurance" },
+      { type: "expense", keywords: ["contractor", "freelancer", "assistant", "1099", "helper", "va", "virtual assistant"], category: "Line 11: Contract Labor" },
+      { type: "expense", keywords: ["insurance", "liability", "policy", "hiscox", "next insurance", "e&o"], category: "Line 15: Business Insurance" },
       { type: "expense", keywords: ["meal", "lunch", "dinner", "coffee", "client meeting"], category: "Line 24b: Deductible Meals (50%)" },
-      { type: "expense", keywords: ["internet", "wifi", "phone", "utility", "electric"], category: "Line 25: Utilities & Internet" },
-      { type: "expense", keywords: ["supplies", "bin", "rack", "scale", "scissors", "cleaning"], category: "Line 22: Supplies" }
+      { type: "expense", keywords: ["internet", "wifi", "fiber", "spectrum", "at&t", "phone", "voip", "utility", "electric"], category: "Line 25: Utilities & Internet" },
+      { type: "expense", keywords: ["supplies", "headset", "webcam", "keyboard", "mouse", "monitor", "desk", "chair", "notebook"], category: "Line 22: Supplies" }
     ];
 
     // Application State
@@ -2190,7 +2180,6 @@
 
     function renderLlcTab() {
       let grossReceipts = 0;
-      let cogsTotal = 0;
       let opExpenses = 0;
 
       appState.llcTransactions.forEach((tx) => {
@@ -2201,17 +2190,14 @@
 
         if (tx.type === "income") {
           grossReceipts += amt;
-        } else if (tx.type === "cogs" || (tx.category || "").startsWith("Line 4 COGS")) {
-          cogsTotal += dedAmt;
         } else {
           opExpenses += dedAmt;
         }
       });
 
-      const netProfit = grossReceipts - cogsTotal - opExpenses;
+      const netProfit = grossReceipts - opExpenses;
 
       document.getElementById("llc-kpi-income").textContent = fmtMoney(grossReceipts);
-      document.getElementById("llc-kpi-cogs").textContent = fmtMoney(cogsTotal);
       document.getElementById("llc-kpi-expenses").textContent = fmtMoney(opExpenses);
       document.getElementById("llc-kpi-net").textContent = fmtMoney(netProfit);
 
@@ -2220,7 +2206,7 @@
 
       const filtered = appState.llcTransactions
         .filter((tx) => matchesPeriod(tx.date))
-        .filter((tx) => fType === "ALL" || tx.type === fType)
+        .filter((tx) => fType === "ALL" || tx.type === fType || (fType === "expense" && tx.type === "cogs"))
         .filter((tx) => !q || `${tx.vendor} ${tx.description} ${tx.category} ${tx.receipt} ${tx.notes}`.toLowerCase().includes(q))
         .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
