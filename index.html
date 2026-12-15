@@ -55,8 +55,8 @@
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Hidden Quick-Attach Receipt Input for Existing Ledger Rows -->
-  <input type="file" id="row-quick-receipt-input" accept="image/*" capture="environment" class="hidden" />
+  <!-- Hidden Quick-Attach Receipt / PDF Input for Existing Ledger Rows (No capture attribute so PDFs & photos can be picked) -->
+  <input type="file" id="row-quick-receipt-input" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp" class="hidden" />
 
   <!-- Top Header Bar -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm">
@@ -287,35 +287,35 @@
               <div>
                 <strong>IRS Business Gift Limit ($25/person/year):</strong> Deduct up to <strong>$25 per recipient per tax year</strong> (plus incidental shipping/wrapping). Record the recipient's name and business purpose in the description, and enter only the deductible amount (up to $25/person + shipping).
               </div>
-            </div>
-
-            <!-- Notes -->
-            <div class="sm:col-span-2 lg:col-span-12">
-              <label for="del-tx-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Notes</label>
-              <input type="text" id="del-tx-notes" placeholder="Optional details for TurboTax audit trail..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
-            </div>
-
-            <!-- Google Drive Receipt Scanner / Attachment Block (Hustle/<Year>) -->
+            <!-- Google Drive Receipt Scanner / PDF Attachment Block (Hustle/<Year>) -->
             <div class="sm:col-span-2 lg:col-span-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-3 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold shadow-sm cursor-pointer transition">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold shadow-sm cursor-pointer transition">
                     <span>📷 Scan Receipt</span>
                     <input type="file" id="del-receipt-input" accept="image/*" capture="environment" class="hidden" />
                   </label>
+                  <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm cursor-pointer transition">
+                    <span>📄 Upload PDF / File</span>
+                    <input type="file" id="del-pdf-input" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp" class="hidden" />
+                  </label>
                   <span id="del-receipt-status" class="text-xs font-medium text-slate-500 dark:text-slate-400">
-                    Uploads compressed copy to <code id="del-folder-hint" class="font-mono text-[11px]">Hustle/2026</code>
+                    Uploads to <code id="del-folder-hint" class="font-mono text-[11px]">Hustle/2026</code>
                   </span>
                 </div>
                 <button type="button" id="del-receipt-remove-btn" class="hidden text-xs font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 cursor-pointer">
-                  Remove Photo
+                  Remove Attachment
                 </button>
               </div>
               <div id="del-receipt-preview-box" class="hidden flex items-center gap-3 pt-1">
                 <img id="del-receipt-thumb" src="" alt="Receipt preview" class="w-14 h-14 object-cover rounded-lg border border-slate-300 dark:border-slate-700 shadow-sm" />
+                <div id="del-pdf-badge" class="hidden w-14 h-14 rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 flex flex-col items-center justify-center shrink-0 shadow-sm">
+                  <span class="text-lg leading-none">📄</span>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider mt-1">PDF</span>
+                </div>
                 <div class="text-xs space-y-0.5">
                   <p id="del-receipt-filename" class="font-bold text-slate-800 dark:text-slate-100">receipt.jpg</p>
-                  <p id="del-receipt-size-note" class="text-[11px] text-emerald-600 dark:text-emerald-400">Compressed &amp; ready to upload to Google Drive on save</p>
+                  <p id="del-receipt-size-note" class="text-[11px] text-emerald-600 dark:text-emerald-400">Ready to upload to Google Drive on save</p>
                 </div>
               </div>
             </div>
@@ -655,35 +655,35 @@
           <div class="lg:col-span-4">
             <label for="llc-tx-payment" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Payment Method</label>
             <select id="llc-tx-payment" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-              <option value="BB&T Business Checking">BB&amp;T Business Checking</option>
-              <option value="Business Credit Card">Business Credit Card</option>
-              <option value="PayPal / Stripe / Square">PayPal / Stripe / Square</option>
-              <option value="Personal Card (Owner Contribution)">Personal Card (Owner Contribution)</option>
-              <option value="Cash">Cash</option>
-            </select>
-          </div>
-
-          <!-- Google Drive Receipt Scanner / Attachment Block for BB&T LLC (Hustle/<Year>) -->
+          <!-- Google Drive Receipt Scanner / PDF Attachment Block for BB&T LLC (Hustle/<Year>) -->
           <div class="sm:col-span-2 lg:col-span-12 rounded-xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer transition">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer transition">
                   <span>📷 Scan Receipt</span>
                   <input type="file" id="llc-receipt-input" accept="image/*" capture="environment" class="hidden" />
                 </label>
+                <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold shadow-sm cursor-pointer transition">
+                  <span>📄 Upload PDF / File</span>
+                  <input type="file" id="llc-pdf-input" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp" class="hidden" />
+                </label>
                 <span id="llc-receipt-status" class="text-xs font-medium text-slate-600 dark:text-slate-400">
-                  Uploads compressed copy to <code id="llc-folder-hint" class="font-mono text-[11px]">Hustle/2026</code>
+                  Uploads to <code id="llc-folder-hint" class="font-mono text-[11px]">Hustle/2026</code>
                 </span>
               </div>
               <button type="button" id="llc-receipt-remove-btn" class="hidden text-xs font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 cursor-pointer">
-                Remove Photo
+                Remove Attachment
               </button>
             </div>
             <div id="llc-receipt-preview-box" class="hidden flex items-center gap-3 pt-1">
               <img id="llc-receipt-thumb" src="" alt="LLC receipt preview" class="w-14 h-14 object-cover rounded-lg border border-slate-300 dark:border-slate-700 shadow-sm" />
+              <div id="llc-pdf-badge" class="hidden w-14 h-14 rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 flex flex-col items-center justify-center shrink-0 shadow-sm">
+                <span class="text-lg leading-none">📄</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider mt-1">PDF</span>
+              </div>
               <div class="text-xs space-y-0.5">
                 <p id="llc-receipt-filename" class="font-bold text-slate-800 dark:text-slate-100">llc_receipt.jpg</p>
-                <p id="llc-receipt-size-note" class="text-[11px] text-indigo-600 dark:text-indigo-400">Compressed &amp; ready to upload to Google Drive on save</p>
+                <p id="llc-receipt-size-note" class="text-[11px] text-indigo-600 dark:text-indigo-400">Ready to upload to Google Drive on save</p>
               </div>
             </div>
           </div>
@@ -1502,31 +1502,28 @@
           const tokenClient = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
             scope: GOOGLE_DRIVE_SCOPE,
-            callback: (resp) => {
-              if (resp && resp.error) {
-                reject(new Error(resp.error_description || resp.error));
-                return;
-              }
-              if (resp && resp.access_token) {
-                appState.driveAccessToken = resp.access_token;
-                const expiresInSec = Number(resp.expires_in) || 3500;
-                appState.driveTokenExpiresAt = Date.now() + expiresInSec * 1000;
-                updateDriveStatusUI();
-                resolve(resp.access_token);
-              } else {
-                reject(new Error("No access token returned from Google."));
-              }
-            }
-          });
-          tokenClient.requestAccessToken({ prompt: appState.driveAccessToken ? "" : "consent" });
-        } catch (err) {
-          reject(err);
-        }
-      });
+    // Client-side attachment processor: preserves raw PDFs or compresses images to ~250 KB JPEG
+    function isPdfFile(file) {
+      if (!file) return false;
+      const mime = (file.type || "").toLowerCase();
+      const name = (file.name || "").toLowerCase();
+      return mime === "application/pdf" || name.endsWith(".pdf");
     }
 
-    // Client-side HTML5 Canvas image compressor (max 1400px dimension, 0.78 JPEG quality)
-    function compressReceiptImage(file) {
+    function prepareReceiptAttachment(file) {
+      if (isPdfFile(file)) {
+        const sizeKB = Math.max(1, Math.round(file.size / 1024));
+        return Promise.resolve({
+          blob: file,
+          mimeType: "application/pdf",
+          extension: "pdf",
+          isPdf: true,
+          previewUrl: "",
+          originalName: file.name || "document.pdf",
+          sizeKB
+        });
+      }
+
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Could not read image file."));
@@ -1566,6 +1563,9 @@
                 const sizeKB = Math.max(1, Math.round(blob.size / 1024));
                 resolve({
                   blob,
+                  mimeType: "image/jpeg",
+                  extension: "jpg",
+                  isPdf: false,
                   previewUrl,
                   originalName: file.name || "receipt.jpg",
                   sizeKB
@@ -1631,29 +1631,7 @@
       });
       return created.id;
     }
-
-    // Finds or creates Hustle/<Year> (e.g., Hustle/2026 or Hustle/2027)
-    async function ensureHustleYearFolder(token, txDate) {
-      const yearStr = (txDate || todayISO()).slice(0, 4) || new Date().getFullYear().toString();
-
-      let hustleRootId = appState.driveFolders.hustleRootId;
-      if (!hustleRootId) {
-        hustleRootId = await findOrCreateDriveFolder(token, "Hustle", null);
-        appState.driveFolders.hustleRootId = hustleRootId;
-      }
-
-      let yearFolderId = appState.driveFolders.years[yearStr];
-      if (!yearFolderId) {
-        yearFolderId = await findOrCreateDriveFolder(token, yearStr, hustleRootId);
-        appState.driveFolders.years[yearStr] = yearFolderId;
-      }
-
-      saveLocal();
-      updateDriveStatusUI();
-      return { yearFolderId, yearStr };
-    }
-
-    function buildReceiptFileName(ledgerKind, record) {
+    function buildReceiptFileName(ledgerKind, record, extension = "jpg") {
       const datePart = record.date || todayISO();
       const ledgerLabel = ledgerKind === "llc" ? "BBT-LLC" : "Delivery";
       const safeVendor = (record.vendor || "Receipt")
@@ -1661,10 +1639,11 @@
         .replace(/^-+|-+$/g, "")
         .slice(0, 28) || "Receipt";
       const amtPart = (Number(record.amount) || 0).toFixed(2);
-      return `${datePart}_${ledgerLabel}_${safeVendor}_${amtPart}.jpg`;
+      const cleanExt = (extension || "jpg").replace(/^\./, "").toLowerCase();
+      return `${datePart}_${ledgerLabel}_${safeVendor}_${amtPart}.${cleanExt}`;
     }
 
-    async function uploadReceiptBlobToDrive(blob, ledgerKind, record) {
+    async function uploadAttachmentToDrive(attachment, ledgerKind, record) {
       const token = await requestGoogleDriveToken();
       let target;
       try {
@@ -1675,10 +1654,12 @@
         target = await ensureHustleYearFolder(token, record.date);
       }
 
-      const fileName = buildReceiptFileName(ledgerKind, record);
+      const mimeType = attachment.mimeType || "image/jpeg";
+      const extension = attachment.extension || (mimeType === "application/pdf" ? "pdf" : "jpg");
+      const fileName = buildReceiptFileName(ledgerKind, record, extension);
       const metadata = {
         name: fileName,
-        mimeType: "image/jpeg",
+        mimeType,
         parents: [target.yearFolderId]
       };
 
@@ -1691,9 +1672,9 @@
         "Content-Type: application/json; charset=UTF-8\r\n\r\n" +
         JSON.stringify(metadata) +
         delimiter +
-        "Content-Type: image/jpeg\r\n\r\n";
+        `Content-Type: ${mimeType}\r\n\r\n`;
 
-      const multipartBody = new Blob([metaPart, blob, closeDelimiter], {
+      const multipartBody = new Blob([metaPart, attachment.blob, closeDelimiter], {
         type: `multipart/related; boundary=${boundary}`
       });
 
@@ -1724,39 +1705,58 @@
       const prefix = isLLC ? "llc" : "del";
       const txDate = document.getElementById(`${prefix}-tx-date`)?.value || todayISO();
       const yr = txDate.slice(0, 4) || new Date().getFullYear().toString();
-      document.getElementById(`${prefix}-receipt-input`).value = "";
+      const camInput = document.getElementById(`${prefix}-receipt-input`);
+      const pdfInput = document.getElementById(`${prefix}-pdf-input`);
+      if (camInput) camInput.value = "";
+      if (pdfInput) pdfInput.value = "";
       document.getElementById(`${prefix}-receipt-preview-box`).classList.add("hidden");
+      document.getElementById(`${prefix}-receipt-thumb`).classList.remove("hidden");
+      document.getElementById(`${prefix}-pdf-badge`).classList.add("hidden");
       document.getElementById(`${prefix}-receipt-remove-btn`).classList.add("hidden");
-      document.getElementById(`${prefix}-receipt-status`).innerHTML = `Uploads compressed copy to <code id="${prefix}-folder-hint" class="font-mono text-[11px]">Hustle/${yr}</code>`;
+      document.getElementById(`${prefix}-receipt-status`).innerHTML = `Uploads to <code id="${prefix}-folder-hint" class="font-mono text-[11px]">Hustle/${yr}</code>`;
     }
 
     async function handleReceiptFileSelected(ledgerKind, file) {
       if (!file) return;
       const prefix = ledgerKind === "llc" ? "llc" : "del";
       const statusEl = document.getElementById(`${prefix}-receipt-status`);
-      statusEl.textContent = "Compressing receipt photo...";
+      statusEl.textContent = isPdfFile(file) ? "Preparing PDF document..." : "Compressing receipt photo...";
 
       try {
-        const compressed = await compressReceiptImage(file);
+        const prepared = await prepareReceiptAttachment(file);
         const key = ledgerKind === "llc" ? "pendingLlcReceipt" : "pendingDelReceipt";
         if (appState[key] && appState[key].previewUrl) {
           URL.revokeObjectURL(appState[key].previewUrl);
         }
-        appState[key] = compressed;
+        appState[key] = prepared;
 
         const txDate = document.getElementById(`${prefix}-tx-date`)?.value || todayISO();
         const yr = txDate.slice(0, 4) || new Date().getFullYear().toString();
+        const thumbEl = document.getElementById(`${prefix}-receipt-thumb`);
+        const pdfBadgeEl = document.getElementById(`${prefix}-pdf-badge`);
 
-        document.getElementById(`${prefix}-receipt-thumb`).src = compressed.previewUrl;
-        document.getElementById(`${prefix}-receipt-filename`).textContent = `${compressed.originalName} (${compressed.sizeKB} KB JPEG)`;
-        document.getElementById(`${prefix}-receipt-size-note`).textContent = `Compressed & ready — uploads to Hustle/${yr} on save`;
+        if (prepared.isPdf) {
+          thumbEl.classList.add("hidden");
+          thumbEl.src = "";
+          pdfBadgeEl.classList.remove("hidden");
+          document.getElementById(`${prefix}-receipt-filename`).textContent = `📄 ${prepared.originalName} (${prepared.sizeKB} KB)`;
+          document.getElementById(`${prefix}-receipt-size-note`).textContent = `PDF ready — uploads to Hustle/${yr} on save`;
+          statusEl.textContent = "PDF attached!";
+        } else {
+          pdfBadgeEl.classList.add("hidden");
+          thumbEl.classList.remove("hidden");
+          thumbEl.src = prepared.previewUrl;
+          document.getElementById(`${prefix}-receipt-filename`).textContent = `${prepared.originalName} (${prepared.sizeKB} KB JPEG)`;
+          document.getElementById(`${prefix}-receipt-size-note`).textContent = `Compressed & ready — uploads to Hustle/${yr} on save`;
+          statusEl.textContent = "Receipt photo attached!";
+        }
+
         document.getElementById(`${prefix}-receipt-preview-box`).classList.remove("hidden");
         document.getElementById(`${prefix}-receipt-remove-btn`).classList.remove("hidden");
-        statusEl.textContent = "Receipt attached!";
       } catch (err) {
         console.error(err);
-        statusEl.textContent = "Could not process photo.";
-        showToast(err.message || "Failed to compress image.", "error");
+        statusEl.textContent = "Could not process file.";
+        showToast(err.message || "Failed to process selected file.", "error");
       }
     }
 
@@ -2006,12 +2006,18 @@
             const isInc = tx.type === "income";
             const amt = Number(tx.amount) || 0;
             const yr = (tx.date || "").slice(0, 4);
+            const isPdfAttachment = (tx.receiptFileName || "").toLowerCase().endsWith(".pdf");
             const receiptCell = tx.receiptUrl
-              ? `<a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 dark:bg-sky-950 dark:text-sky-300 transition" title="${esc(tx.receiptFileName || `Open Drive Receipt (Hustle/${yr})`)}">
-                   <span>🧾 Receipt</span>
-                 </a>`
-              : `<button type="button" data-del-attach="${esc(tx.id)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-sky-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Scan & Upload Receipt to Hustle/${yr}">
-                   <span>+ Scan</span>
+              ? `<div class="inline-flex items-center gap-1">
+                   <a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${isPdfAttachment ? "bg-rose-100 hover:bg-rose-200 text-rose-800 dark:bg-rose-950 dark:text-rose-300" : "bg-sky-100 hover:bg-sky-200 text-sky-800 dark:bg-sky-950 dark:text-sky-300"} transition" title="${esc(tx.receiptFileName || `Open Drive File (Hustle/${yr})`)}">
+                     <span>${isPdfAttachment ? "📄 PDF" : "🧾 Receipt"}</span>
+                   </a>
+                   <button type="button" data-del-attach="${esc(tx.id)}" class="p-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-sky-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Replace Receipt / Upload New PDF to Hustle/${yr}">
+                     ↻
+                   </button>
+                 </div>`
+              : `<button type="button" data-del-attach="${esc(tx.id)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-sky-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Scan Receipt or Upload PDF to Hustle/${yr}">
+                   <span>+ Scan / PDF</span>
                  </button>`;
 
             return `
@@ -2178,12 +2184,18 @@
             const pct = typeof tx.deductiblePct === "number" ? tx.deductiblePct : 100;
             const dedAmt = amt * (pct / 100);
             const yr = (tx.date || "").slice(0, 4);
+            const isPdfAttachment = (tx.receiptFileName || "").toLowerCase().endsWith(".pdf");
             const receiptCell = tx.receiptUrl
-              ? `<a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 hover:bg-indigo-200 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 transition" title="${esc(tx.receiptFileName || `Open Drive Receipt (Hustle/${yr})`)}">
-                   <span>🧾 Receipt</span>
-                 </a>`
-              : `<button type="button" data-llc-attach="${esc(tx.id)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Scan & Upload Receipt to Hustle/${yr}">
-                   <span>+ Scan</span>
+              ? `<div class="inline-flex items-center gap-1">
+                   <a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${isPdfAttachment ? "bg-rose-100 hover:bg-rose-200 text-rose-800 dark:bg-rose-950 dark:text-rose-300" : "bg-indigo-100 hover:bg-indigo-200 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"} transition" title="${esc(tx.receiptFileName || `Open Drive File (Hustle/${yr})`)}">
+                     <span>${isPdfAttachment ? "📄 PDF" : "🧾 Receipt"}</span>
+                   </a>
+                   <button type="button" data-llc-attach="${esc(tx.id)}" class="p-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Replace Receipt / Upload New PDF to Hustle/${yr}">
+                     ↻
+                   </button>
+                 </div>`
+              : `<button type="button" data-llc-attach="${esc(tx.id)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Scan Receipt or Upload PDF to Hustle/${yr}">
+                   <span>+ Scan / PDF</span>
                  </button>`;
 
             return `
@@ -2715,19 +2727,26 @@
         updateFolderHints();
         if (appState.pendingDelReceipt) {
           const yr = (document.getElementById("del-tx-date").value || todayISO()).slice(0, 4);
-          document.getElementById("del-receipt-size-note").textContent = `Compressed & ready — uploads to Hustle/${yr} on save`;
+          const prefixTxt = appState.pendingDelReceipt.isPdf ? "PDF ready" : "Compressed & ready";
+          document.getElementById("del-receipt-size-note").textContent = `${prefixTxt} — uploads to Hustle/${yr} on save`;
         }
       });
       document.getElementById("llc-tx-date").addEventListener("change", () => {
         updateFolderHints();
         if (appState.pendingLlcReceipt) {
           const yr = (document.getElementById("llc-tx-date").value || todayISO()).slice(0, 4);
-          document.getElementById("llc-receipt-size-note").textContent = `Compressed & ready — uploads to Hustle/${yr} on save`;
+          const prefixTxt = appState.pendingLlcReceipt.isPdf ? "PDF ready" : "Compressed & ready";
+          document.getElementById("llc-receipt-size-note").textContent = `${prefixTxt} — uploads to Hustle/${yr} on save`;
         }
       });
 
-      // Receipt Input Listeners (Delivery & BB&T LLC)
+      // Receipt Camera & PDF / File Input Listeners (Delivery & BB&T LLC)
       document.getElementById("del-receipt-input").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleReceiptFileSelected("delivery", e.target.files[0]);
+        }
+      });
+      document.getElementById("del-pdf-input").addEventListener("change", (e) => {
         if (e.target.files && e.target.files[0]) {
           handleReceiptFileSelected("delivery", e.target.files[0]);
         }
@@ -2743,13 +2762,18 @@
           handleReceiptFileSelected("llc", e.target.files[0]);
         }
       });
+      document.getElementById("llc-pdf-input").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleReceiptFileSelected("llc", e.target.files[0]);
+        }
+      });
       document.getElementById("llc-receipt-remove-btn").addEventListener("click", () => {
         document.getElementById("llc-tx-existing-receipt-url").value = "";
         document.getElementById("llc-tx-existing-receipt-name").value = "";
         clearPendingReceipt("llc");
       });
 
-      // Quick-Attach Receipt Input for Existing Ledger Rows
+      // Quick-Attach Receipt / PDF Input for Existing Ledger Rows
       document.getElementById("row-quick-receipt-input").addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
         const target = appState.rowAttachTarget;
@@ -2761,11 +2785,11 @@
         const record = list.find((item) => item.id === target.id);
         if (!record) return;
 
-        showToast("Compressing & uploading receipt to Google Drive...", "info");
+        showToast(isPdfFile(file) ? "Uploading PDF to Google Drive..." : "Compressing & uploading receipt to Google Drive...", "info");
         try {
-          const compressed = await compressReceiptImage(file);
-          const uploaded = await uploadReceiptBlobToDrive(compressed.blob, target.ledger, record);
-          URL.revokeObjectURL(compressed.previewUrl);
+          const prepared = await prepareReceiptAttachment(file);
+          const uploaded = await uploadAttachmentToDrive(prepared, target.ledger, record);
+          if (prepared.previewUrl) URL.revokeObjectURL(prepared.previewUrl);
 
           record.receiptUrl = uploaded.receiptUrl;
           record.receiptFileName = uploaded.receiptFileName;
@@ -2774,7 +2798,7 @@
           saveLocal();
           await cloudSave(isLLC ? "bbt_llc_transactions" : "delivery_transactions", record);
           renderAll();
-          showToast(`Receipt uploaded to ${uploaded.folderPath}!`, "success");
+          showToast(`${prepared.isPdf ? "PDF" : "Receipt"} uploaded to ${uploaded.folderPath}!`, "success");
         } catch (err) {
           console.error(err);
           showToast(err.message || "Google Drive upload failed.", "error");
@@ -2816,14 +2840,14 @@
             updatedAt: new Date().toISOString()
           };
 
-          // Upload scanned receipt to Google Drive (Hustle/<Year>) if attached
+          // Upload scanned receipt or PDF to Google Drive (Hustle/<Year>) if attached
           if (appState.pendingDelReceipt && appState.pendingDelReceipt.blob) {
-            submitBtn.textContent = "Uploading Receipt to Drive...";
+            submitBtn.textContent = appState.pendingDelReceipt.isPdf ? "Uploading PDF to Drive..." : "Uploading Receipt to Drive...";
             try {
-              const driveRes = await uploadReceiptBlobToDrive(appState.pendingDelReceipt.blob, "delivery", record);
+              const driveRes = await uploadAttachmentToDrive(appState.pendingDelReceipt, "delivery", record);
               record.receiptUrl = driveRes.receiptUrl;
               record.receiptFileName = driveRes.receiptFileName;
-              showToast(`Receipt uploaded to ${driveRes.folderPath}!`, "success");
+              showToast(`${appState.pendingDelReceipt.isPdf ? "PDF" : "Receipt"} uploaded to ${driveRes.folderPath}!`, "success");
             } catch (driveErr) {
               console.error(driveErr);
               showToast(`Entry saved, but Drive upload failed: ${driveErr.message}`, "warning");
@@ -2900,7 +2924,8 @@
           document.getElementById("del-tx-notes").value = tx.notes || "";
           updateFolderHints();
           if (tx.receiptUrl) {
-            document.getElementById("del-receipt-status").innerHTML = `Attached: <a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-sky-600">${esc(tx.receiptFileName || "Drive Receipt")}</a> (scan new photo to replace)`;
+            const isPdf = (tx.receiptFileName || "").toLowerCase().endsWith(".pdf");
+            document.getElementById("del-receipt-status").innerHTML = `Attached: <a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-sky-600">${isPdf ? "📄" : "🧾"} ${esc(tx.receiptFileName || "Drive File")}</a> (scan/upload new file to replace)`;
             document.getElementById("del-receipt-remove-btn").classList.remove("hidden");
           }
           document.getElementById("del-tx-form-title").querySelector("span:last-child").textContent = "Edit Delivery Entry";
@@ -3057,14 +3082,14 @@
             updatedAt: new Date().toISOString()
           };
 
-          // Upload scanned receipt to Google Drive (Hustle/<Year>) if attached
+          // Upload scanned receipt or PDF to Google Drive (Hustle/<Year>) if attached
           if (appState.pendingLlcReceipt && appState.pendingLlcReceipt.blob) {
-            submitBtn.textContent = "Uploading Receipt to Drive...";
+            submitBtn.textContent = appState.pendingLlcReceipt.isPdf ? "Uploading PDF to Drive..." : "Uploading Receipt to Drive...";
             try {
-              const driveRes = await uploadReceiptBlobToDrive(appState.pendingLlcReceipt.blob, "llc", record);
+              const driveRes = await uploadAttachmentToDrive(appState.pendingLlcReceipt, "llc", record);
               record.receiptUrl = driveRes.receiptUrl;
               record.receiptFileName = driveRes.receiptFileName;
-              showToast(`Receipt uploaded to ${driveRes.folderPath}!`, "success");
+              showToast(`${appState.pendingLlcReceipt.isPdf ? "PDF" : "Receipt"} uploaded to ${driveRes.folderPath}!`, "success");
             } catch (driveErr) {
               console.error(driveErr);
               showToast(`Entry saved, but Drive upload failed: ${driveErr.message}`, "warning");
@@ -3122,7 +3147,8 @@
           document.getElementById("llc-tx-notes").value = tx.notes || "";
           updateFolderHints();
           if (tx.receiptUrl) {
-            document.getElementById("llc-receipt-status").innerHTML = `Attached: <a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-indigo-600">${esc(tx.receiptFileName || "Drive Receipt")}</a> (scan new photo to replace)`;
+            const isPdf = (tx.receiptFileName || "").toLowerCase().endsWith(".pdf");
+            document.getElementById("llc-receipt-status").innerHTML = `Attached: <a href="${esc(tx.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-indigo-600">${isPdf ? "📄" : "🧾"} ${esc(tx.receiptFileName || "Drive File")}</a> (scan/upload new file to replace)`;
             document.getElementById("llc-receipt-remove-btn").classList.remove("hidden");
           }
           document.getElementById("llc-tx-form-title").querySelector("span:last-child").textContent = "Edit BB&T LLC Entry";
