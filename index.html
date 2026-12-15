@@ -256,6 +256,7 @@
                 <option value="Line 22: Supplies (Hot Bags, Mounts, Gear)">Line 22: Supplies (Hot Bags, Mounts, Gear)</option>
                 <option value="Line 24b: Deductible Meals (50%)">Line 24b: Deductible Meals (50%)</option>
                 <option value="Line 25: Utilities / Phone & Data">Line 25: Utilities / Phone &amp; Data</option>
+                <option value="Line 27a – Business Gifts ($25/person cap)">Line 27a – Business Gifts ($25/person cap)</option>
                 <option value="Line 27a: Other Expenses">Line 27a: Other Expenses</option>
               </select>
             </div>
@@ -277,6 +278,14 @@
               <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
               <div>
                 <strong>IRS Double-Dip Reminder:</strong> Since you track business miles for the <strong>Standard Mileage Deduction</strong>, TurboTax does not allow deducting actual gas, oil changes, repairs, or auto insurance on top of standard mileage. Log actual vehicle costs here only to compare methods at tax time.
+              </div>
+            </div>
+
+            <!-- IRS Business Gift $25 Cap Reminder Alert (Delivery) -->
+            <div id="del-gift-warning" class="hidden sm:col-span-2 lg:col-span-12 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 p-3 text-xs text-purple-900 dark:text-purple-200 flex items-start gap-2.5">
+              <i data-lucide="gift" class="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5"></i>
+              <div>
+                <strong>IRS Business Gift Limit ($25/person/year):</strong> Deduct up to <strong>$25 per recipient per tax year</strong> (plus incidental shipping/wrapping). Record the recipient's name and business purpose in the description, and enter only the deductible amount (up to $25/person + shipping).
               </div>
             </div>
 
@@ -608,8 +617,17 @@
               <option value="Line 22: Supplies">Line 22: Supplies</option>
               <option value="Line 24b: Deductible Meals (50%)">Line 24b: Deductible Meals (50%)</option>
               <option value="Line 25: Utilities & Internet">Line 25: Utilities &amp; Internet</option>
+              <option value="Line 27a – Business Gifts ($25/person cap)">Line 27a – Business Gifts ($25/person cap)</option>
               <option value="Line 27a: Other Business Expenses">Line 27a: Other Business Expenses</option>
             </select>
+          </div>
+
+          <!-- IRS Business Gift $25 Cap Reminder Alert (BB&T LLC) -->
+          <div id="llc-gift-warning" class="hidden sm:col-span-2 lg:col-span-12 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 p-3 text-xs text-purple-900 dark:text-purple-200 flex items-start gap-2.5">
+            <i data-lucide="gift" class="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5"></i>
+            <div>
+              <strong>IRS Business Gift Limit ($25/person/year):</strong> Deduct up to <strong>$25 per recipient per tax year</strong> (incidental shipping/wrapping is also deductible; gift cards count under the $25 limit). Note the recipient's name and business relationship in the description, and enter the deductible amount.
+            </div>
           </div>
 
           <!-- Amount -->
@@ -1134,6 +1152,7 @@
     // Built-in TurboTax Schedule C Keyword Rules for Suggested Category Badge
     const DELIVERY_KEYWORD_RULES = [
       { type: "income", keywords: ["doordash", "dasher", "spark", "walmart", "instacart", "uber", "grubhub", "payout", "deposit", "tip", "earnings", "shift"], category: "Line 1: Gross Receipts / DoorDash, Spark, Instacart" },
+      { type: "expense", keywords: ["office gift", "client gift", "gift basket", "thank you gift", "thank-you gift", "gift card", "gift"], category: "Line 27a – Business Gifts ($25/person cap)" },
       { type: "expense", keywords: ["hot bag", "hotbag", "insulated", "catering bag", "phone mount", "charger", "cable", "holder", "cup carrier", "flashlight", "wagon", "tote", "supplies", "gear"], category: "Line 22: Supplies (Hot Bags, Mounts, Gear)" },
       { type: "expense", keywords: ["gas", "fuel", "wawa", "sheetz", "7-eleven", "7-11", "speedway", "fas", "shell", "exxon", "bp", "oil change", "tire", "brake", "car wash", "autozone", "repair", "alignment"], category: "Line 9: Car & Truck Expenses (Actual)" },
       { type: "expense", keywords: ["verizon", "at&t", "t-mobile", "mint", "cell", "phone bill", "wireless", "data plan", "internet"], category: "Line 25: Utilities / Phone & Data" },
@@ -1146,6 +1165,7 @@
 
     const LLC_KEYWORD_RULES = [
       { type: "income", keywords: ["sale", "invoice", "client", "customer", "etsy", "ebay", "shopify", "poshmark", "mercari", "payout", "revenue", "order"], category: "Line 1: Gross Receipts / Sales" },
+      { type: "expense", keywords: ["office gift", "client gift", "gift basket", "thank you gift", "thank-you gift", "gift card", "gift"], category: "Line 27a – Business Gifts ($25/person cap)" },
       { type: "cogs", keywords: ["inventory", "wholesale", "sourcing", "auction", "estate sale", "pallet", "merchandise", "stock", "resale", "goods"], category: "Line 4 COGS: Inventory / Sourcing" },
       { type: "cogs", keywords: ["box", "boxes", "bubble", "mailer", "poly", "tape", "label", "shipping", "postage", "pirate ship", "usps", "ups", "fedex", "uline", "packaging"], category: "Line 4 COGS: Packaging & Shipping Materials" },
       { type: "cogs", keywords: ["material", "fabric", "vinyl", "blank", "raw", "component", "craft", "ingredient"], category: "Line 4 COGS: Direct Supplies & Materials" },
@@ -1841,6 +1861,10 @@
       } else {
         warn.classList.add("hidden");
       }
+      const giftWarn = document.getElementById("del-gift-warning");
+      if (giftWarn) {
+        giftWarn.classList.toggle("hidden", !cat.includes("Business Gifts"));
+      }
       renderCategorySuggestionBadge("delivery");
     }
 
@@ -2100,6 +2124,10 @@
       } else {
         pctInput.value = 100;
       }
+      const giftWarn = document.getElementById("llc-gift-warning");
+      if (giftWarn) {
+        giftWarn.classList.toggle("hidden", !cat.includes("Business Gifts"));
+      }
       renderCategorySuggestionBadge("llc");
     }
 
@@ -2211,6 +2239,7 @@
       document.getElementById("llc-tx-cancel-edit").classList.add("hidden");
       clearPendingReceipt("llc");
       updateFolderHints();
+      handleLlcCategoryChange();
     }
 
     // =========================================================================
@@ -2220,6 +2249,9 @@
       const lines = {};
       let grossReceipts = 0;
       let totalDeductible = 0;
+      let line27aTotalGross = 0;
+      let line27aTotalDeductible = 0;
+      let line27aBreakdown = [];
 
       txList.forEach((tx) => {
         if (!matchesPeriod(tx.date)) return;
@@ -2234,10 +2266,27 @@
         }
 
         const key = tx.category || "Line 27a: Other Expenses";
-        if (!lines[key]) lines[key] = { gross: 0, deductible: 0, isIncome: tx.type === "income" };
-        lines[key].gross += amt;
-        lines[key].deductible += tx.type === "income" ? amt : ded;
+        if (key.startsWith("Line 27a")) {
+          line27aTotalGross += amt;
+          line27aTotalDeductible += ded;
+          const subLabel = key.includes("Business Gifts") ? "Business Gifts" : "Other Expenses";
+          if (!line27aBreakdown.includes(subLabel)) line27aBreakdown.push(subLabel);
+        } else {
+          if (!lines[key]) lines[key] = { gross: 0, deductible: 0, isIncome: tx.type === "income" };
+          lines[key].gross += amt;
+          lines[key].deductible += tx.type === "income" ? amt : ded;
+        }
       });
+
+      if (line27aTotalGross > 0 || line27aTotalDeductible > 0) {
+        const subText = line27aBreakdown.length > 0 ? ` (${line27aBreakdown.join(" + ")})` : "";
+        const combined27aKey = `Line 27a: Other Expenses${subText}`;
+        lines[combined27aKey] = {
+          gross: line27aTotalGross,
+          deductible: line27aTotalDeductible,
+          isIncome: false
+        };
+      }
 
       let bizMiles = 0;
       let mileageDed = 0;
@@ -3079,6 +3128,7 @@
           document.getElementById("llc-tx-form-title").querySelector("span:last-child").textContent = "Edit BB&T LLC Entry";
           document.getElementById("llc-tx-submit-btn").textContent = "Update LLC Entry";
           document.getElementById("llc-tx-cancel-edit").classList.remove("hidden");
+          handleLlcCategoryChange();
           document.getElementById("llc-tx-card").scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
